@@ -1,8 +1,173 @@
+<div class="header">
+	<div class="header__logo">
+		<img src="{{ 'logo.png' | asset_url }}" alt="Logo">
+	</div>
+	<div class="header_menu">
+		<!-- Menu items go here -->
+		<ul>
+			<li><a href="/">Home</a></li>
+			<li><a href="/about">About</a></li>
+			<li><a href="/contact">Contact</a></li>
+		</ul>
+	</div>
+</div>
+<div class="announcement-bar" role="region" aria-label="Announcement">
+	<p class="announcement-bar__message h5">
+		<span>Welcome to our store</span>
+	</p>
+</div>
 {% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
+{
+	"name": "Header",
+	"settings": [
+		{
+			"id": "show_announcement_bar",
+			"type": "checkbox",
+			"label": "Show announcement bar",
+			"default": true
+		},
+		{
+			"id": "announcement_message",
+			"type": "text",
+			"label": "Announcement message",
+			"default": "Welcome to our store"
+		},
+		{
+			"id": "show_logo",
+			"type": "checkbox",
+			"label": "Show logo",
+			"default": true
+		},
+		{
+			"id": "logo_image",
+			"type": "image_picker",
+			"label": "Logo image",
+			"default": "logo.png"
+		},
+		{
+			"id": "show_menu",
+			"type": "checkbox",
+			"label": "Show menu",
+			"default": true
+		},
+		{
+			"id": "menu_items",
+			"type": "list",
+			"label": "Menu items",
+			"default": [
+				{
+					"text": "Home",
+					"url": "/"
+				},
+				{
+					"text": "About",
+					"url": "/about"
+				},
+				{
+					"text": "Contact",
+					"url": "/contact"
+				}
+			]
+		},
+		{
+			"id": "show_search",
+			"type": "checkbox",
+			"label": "Show search bar",
+			"default": true
+		},
+		{
+			"id": "show_cart",
+			"type": "checkbox",
+			"label": "Show cart icon",
+			"default": true
+		},
+		{
+			"id": "show_account",
+			"type": "checkbox",
+			"label": "Show account icon",
+			"default": true
+		},
+		{
+			"id": "show_language_selector",
+			"type": "checkbox",
+			"label": "Show language selector",
+			"default": true
+		},
+		{
+			"id": "show_currency_selector",
+			"type": "checkbox",
+			"label": "Show currency selector",
+			"default": true
+		},
+		{
+			"id": "show_social_links",
+			"type": "checkbox",
+			"label": "Show social links",
+			"default": true
+		},
+		{
+			"id": "social_links",
+			"type": "list",
+			"label": "Social links",
+			"default": [
+				{
+					"icon": "facebook",
+					"url": "https://www.facebook.com"
+				},
+				{
+					"icon": "twitter",
+					"url": "https://www.twitter.com"
+				},
+				{
+					"icon": "instagram",
+					"url": "https://www.instagram.com"
+				}
+			]
+		},
+		{
+			"id": "show_custom_html",
+			"type": "checkbox",
+			"label": "Show custom HTML",
+			"default": false
+		},
+		{
+			"id": "custom_html",
+			"type": "html",
+			"label": "Custom HTML",
+			"default": "<p>Custom HTML content goes here</p>"
+		},
+		{
+			"id": "show_custom_css",
+			"type": "checkbox",
+			"label": "Show custom CSS",
+			"default": false
+		},
+		{
+			"id": "custom_css",
+			"type": "css",
+			"label": "Custom CSS",
+			"default": ".header { background-color: #f8f8f8; }"
+		},
+		{
+			"id": "show_custom_js",
+			"type": "checkbox",
+			"label": "Show custom JavaScript",
+			"default": false
+		},
+		{
+			"id": "custom_js",
+			"type": "javascript",
+			"label": "Custom JavaScript",
+			"default": "// Custom JavaScript code goes here"
+		},
+		{
+			"id": "show_sticky_header",
+			"type": "checkbox",
+			"label": "Show sticky header",
+			"default": false
+		}
+	]
+}
 {% endschema %}
 
 {% stylesheet %}
