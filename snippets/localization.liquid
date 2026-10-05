@@ -1,0 +1,28 @@
+<form method="post" action="{{ localization.form_action }}" accept-charset="UTF-8">  
+  <!-- Language Selector -->
+  {% if localization.available_locales.size > 1 %}
+    <label for="LocaleSelector">Language:</label>
+    <select name="locale_code" id="LocaleSelector" onchange="this.form.submit()">
+      {% for locale in localization.available_locales %}
+        <option value="{{ locale.iso_code }}" {% if locale.iso_code == localization.locale.iso_code %}selected{% endif %}>
+          {{ locale.name }}
+        </option>
+      {% endfor %}
+    </select>
+  {% endif %}
+
+  <!-- Country Selector -->
+  {% if localization.available_countries.size > 1 %}
+    <label for="CountrySelector">Country/Region:</label>
+    <select name="country_code" id="CountrySelector" onchange="this.form.submit()">
+      {% for country in localization.available_countries %}
+        <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+          {{ country.name }} ({{ country.currency.iso_code }})
+        </option>
+      {% endfor %}
+    </select>
+  {% endif %}
+</form>
+
+{% form 'localization' %}
+  {% endform %}

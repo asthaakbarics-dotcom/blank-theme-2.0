@@ -1,12 +1,495 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
+<!-- Fancybox CSS -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css"
+  integrity="sha512-H9jrZiiopUdsLpg94A333EfumgUBpO9MdbxStdeITo+KEIMaNfHNvwyjjDJb+ERPaRS6DpyRlKbvPUasNItRyw=="
+  crossorigin="anonymous"
+  referrerpolicy="no-referrer"
+>
+<!-- Fancybox JS -->
+<script
+  src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.js"
+  integrity="sha512-uURl+ZXMBrF4AwGaWmEetzrd+J5/8NRkWAvJx5sbPSSuOb0bZLqf+tOzniObO00BjHa/dD7gub9oCGMLPQHtQA=="
+  crossorigin="anonymous"
+  referrerpolicy="no-referrer"
+></script>
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign group_ids = current_variant.selling_plan_allocations | map: 'selling_plan_group_id' | uniq
+  assign savings = 0
+  if current_variant.compare_at_price > current_variant.price
+    assign savings = current_variant.compare_at_price | minus: current_variant.price
+  endif
+-%}
+{%- capture group_options -%}
+  {%- for group_id in group_ids -%}
+    {%- liquid
+      assign group = product | map: 'selling_plan_groups' | where: 'id', group_id | first
+      assign allocations = current_variant | map: 'selling_plan_allocations' | where: 'selling_plan_group_id', group_id
+
+      if forloop.first
+        assign first_selling_plan_group = true
+      else
+        assign first_selling_plan_group = false
+      endif
+    -%}
+    {%- for allocation in allocations -%}
+      {%- liquid
+        if forloop.first
+          assign plan_checked = 'checked'
+        else
+          assign plan_checked = null
+        endif
+
+        assign allocationPrice = allocation.price
+        assign allocationComparedAtPrice = allocation.compare_at_price
+      -%}
+      <option 
+        value="{{ allocation.selling_plan.id }}"
+        data-selling-plan-id='{{ allocation.selling_plan.id }}'
+        data-selling-plan-group-id='{{ section.id }}_{{ group_id }}_{{ variant.id }}'
+        data-selling-plan-adjustment='{{ allocation.selling_plan.price_adjustments.size }}'
+        data-variant-price='{{ allocationPrice }}'
+        data-variant-compare-at-price='{{ allocationComparedAtPrice }}'
+        data-selling-plan-name='{{ allocation.selling_plan.name }}'
+        {% if plan_checked == 'checked' %}selected{% endif %}>{{- allocation.selling_plan.name -}}</option>
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<section class="product-details-section">
+  <div
+    class="pdp-inner"
+    data-id="{{ product.id }}"
+    data-handle="{{ product.handle }}"
+    {% if product.tags contains 'private' %}
+      data-tag
+    {% endif %}
+  >
+    <div class="pdp-breadcrumb">
+      {% render 'breadcrumbs' %}
+    </div>
+
+    <div class="product-details-slider">
+      <div class="pdp-slider">
+        {% for media in product.media %}
+          {% case media.media_type %}
+            {% when 'external_video' %}
+              {{ media | external_video_tag }}
+              {% comment %}
+                {% when 'image' %}
+                      {% assign variant_option = product.selected_or_first_available_variant.option1 | downcase %}
+                        {% assign image_alt = media.alt | downcase %}
+                          {% if section.settings.image_group == true and product.variants_count != 0 %}
+                            {% if image_alt == variant_option %}
+                              <div class="pdp-item" data-alt="{{ media.alt | escape }}">
+                                <a
+                                  href="{{ media | image_url | replace: '_small', '_1024x1024' }}"
+                                  data-fancybox="gallery"
+                                  data-caption="{{ product.title }}"
+                                >
+                                  <img src="{{ media | image_url }}" alt="{{ media.alt }}">
+                                </a>
+                              </div>
+                            {% endif %}
+                          {% elsif media.alt == blank and product.variants_count > 0 %}
+                           <div class="pdp-item" data-alt="{{ media.alt | escape }}">
+                              <a
+                                href="{{ media | image_url | replace: '_small', '_1024x1024' }}"
+                                data-fancybox="gallery"
+                                data-caption="{{ product.title }}"
+                              >
+                                <img src="{{ media.preview_image | image_url }}" alt="{{ media.alt }}">
+                              </a>
+                            </div>
+                            {% else %}
+                            {{ 'product-1'| placeholder_svg_tag }}
+                          {% endif %}
+                {% endcase %}
+              {% endcomment %}
+            {% when 'image' %}
+              <div class="pdp-item" data-alt="{{ media.alt | escape }}">
+                <a
+                  href="{{ media | image_url | replace: '_small', '_1024x1024' }}"
+                  data-fancybox="gallery"
+                  data-caption="{{ product.title }}"
+                >
+                  <img src="{{ media | image_url }}" alt="{{ media.alt }}">
+                </a>
+              </div>
+          {% endcase %}
+        {% endfor %}
+      </div>
+      <div class="pdp-details">
+        <div class="pdp-detail-inner">
+          {%- if product.tags contains 'preorder' -%}
+            <span class="badge sh4">Pre-Order</span>
+          {% else %}
+            <span class="badge">Sale</span>
+          {%- endif -%}
+          <div class="pdp-name">
+            <h2>{{ product.title }}</h2>
+            <button type="button" class="compare-btn btn-bg-border" data-product="{{ product | json }}">Compare</button>
+            <div class="reting-star">
+              <div class="star">
+                {% render 'icon-list', icon_type: 'star' %}
+              </div>
+              <h5>(10) reviews</h5>
+            </div>
+            <div class="pdp-price">
+              <h4>
+                {% if product.selected_or_first_available_variant.price < product.selected_or_first_available_variant.compare_at_price
+                %}
+                  <del>
+                    {{- product.selected_or_first_available_variant.compare_at_price | money_without_trailing_zeros -}}
+                  </del>
+                {% endif %}
+                <b>{{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}</b>
+              </h4>
+            </div>
+            <!-- DISCOUNT -->
+            {% if section.settings.discount != blank and product.compare_at_price %}
+              <div class="discount">
+                {%- assign savings_discount = product.selected_or_first_available_variant.compare_at_price
+                  | minus: product.selected_or_first_available_variant.price
+                  | times: 100.0
+                  | divided_by: product.selected_or_first_available_variant.compare_at_price
+                  | money_without_currency
+                  | times: 100
+                  | remove: '.0'
+                -%}
+                <span class="save">SAVE {{ savings_discount }}%</span>
+              </div>
+            {% endif %}
+            <div class="pdp-description">
+              <p>{{ product.description }}</p>
+            </div>
+            <div class="discounts-label">
+              <a href="#" class="btn-bg-border">
+                <span>Use code <b>sale25</b> for 25% off at checkout</span>
+              </a>
+            </div>
+          </div>
+          {%- if product.gift_card? -%}
+            {%- render 'gift_card_recipient_form', product: product, form: form, section: section -%}
+          {%- endif -%}
+          <div class="pdp-add-cart">
+            {% form 'product', product %}
+              <div class="pdp-color-selecter variant-part">
+                {% if product.available %}
+                  {% if product.variants.size > 1 %}
+                    {% assign unique_id = product.id
+                      | append: '-'
+                      | append: product.title
+                      | append: '-'
+                      | append: 'variant-'
+                      | append: product.variant.id
+                    %}
+                    {% if product.available and product.variants.size > 1 %}
+                      {% for option in product.options_with_values %}
+                        {% render 'swatch', option: option, unique_id: unique_id %}
+                      {% endfor %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              </div>
+              <div id="variant-inventory" class="variant-part">
+                {%- if product.selected_or_first_available_variant.inventory_quantity > 0
+                  or product.selected_or_first_available_variant.inventory_policy == 'continue'
+                  or product.selected_or_first_available_variant.inventory_management == null
+                %}
+                  <h4 class="inventory-change">
+                    Only <b>{{ product.selected_or_first_available_variant.inventory_quantity }}</b> left in stock.
+                  </h4>
+                {%- elsif product.tags contains 'preorder' -%}
+                  <h4 class="inventory-change">This product/variant is available for <b>Pre-Order</b>.</h4>
+                {%- else -%}
+                  <h4 class="inventory-change">The product is out of stock.</h4>
+                {%- endif -%}
+              </div>
+              {% if product.selling_plan_groups.size > 0 and group_options %}
+                <div class="product-subscription-options variant-part">
+                  <h3>
+                    Select Your Plan:<select class="subscription-options" name="product-selling-option">
+                      {{ group_options }}
+                    </select>
+                  </h3>
+                </div>
+              {% endif %}
+              <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+              {%- if product.selected_or_first_available_variant.inventory_quantity > 0 -%}
+                <button type="submit" name="add" class="product--add-to-cart btn-bg-border">
+                  <span>{{ 'products.product.add_to_cart' | t }}</span>
+                  {% render 'icon-list', icon_type: 'cart-arrow' %}
+                </button>
+                {{ form | payment_button }}
+              {%- elsif product.tags contains 'preorder' -%}
+                <button type="submit" class="product--add-to-cart btn-bg-border" name="add">
+                  <span>Pre-Order Now</span>
+                  {% render 'icon-list', icon_type: 'cart-arrow' %}
+                </button>
+                {{ form | payment_button }}
+              {%- else -%}
+                <button type="submit" class="product--add-to-cart btn-bg-border" disabled>
+                  <span>Sold Out</span>
+                  {% render 'icon-list', icon_type: 'cart-arrow' %}
+                </button>
+                {% if product.available %}
+                  {{ form | payment_button }}
+                {% endif %}
+              {%- endif -%}
+            {% endform %}
+            <a href="/wishlist" class="pdp-whislist-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 12">
+                <g><g><path d="M13.605 4.437c.044.886-.24 1.646-.664 2.371-.52.896-1.214 1.643-1.966 2.342-1.14 1.057-2.393 1.952-3.712 2.769-.105.061-.184.052-.28-.009a25.682 25.682 0 0 1-3.407-2.49 11.684 11.684 0 0 1-2.245-2.572 4.334 4.334 0 0 1-.66-2.94c.105-.83.42-1.564 1.014-2.162A3.638 3.638 0 0 1 3.847.685a3.482 3.482 0 0 1 2.682.742c.196.153.362.336.537.511.057.057.083.048.131-.004.455-.511.987-.9 1.643-1.114a3.376 3.376 0 0 1 1.445-.14c.634.07 1.232.258 1.765.616.55.371.93.878 1.214 1.472.18.376.284.773.341 1.18.022.165 0 .344 0 .489z"></path></g></g>
+              </svg>
+              <div class="sh1">ADD TO WISHLIST</div>
+            </a>
+          </div>
+          <div class="dc-inner-accordion">
+            <div class="cm-acc-title">
+              <div class="sh1">RETURNS</div>
+              <div class="acc-drop">
+                {% render 'icon-list', icon_type: 'acc-drop' %}
+              </div>
+            </div>
+            <div class="cm-acc-desc">
+              <p class="h5">
+                We hope you absolutely love your new Sundae Muse goodies but totally understand things don’t always work
+                out when you’re shopping online. If you’re not 100% happy with your purchase, we offer returns for store
+                credit within 30 days of package delivery. We offer FREE returns on all Australian orders. See our
+                returns page for more details.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% for block in section.blocks %}
+    {% if block.type == 'advance_products' and block.settings['add-on'] != blank %}
+      <div class="container">
+        <div class="metafields-wrapper">
+          <h2>Also add: <br></h2>
+          {% for product in block.settings['add-on'] %}
+            <div class="product-card metafield-product">
+              <label>
+                <input
+                  type="checkbox"
+                  id="imageCheckbox"
+                  data-id="{{ product.selected_or_first_available_variant.id }}"
+                  {% if product.unavailable %}
+                    disabled
+                  {% endif %}
+                >
+              </label>
+              <div class="cm-ar-pr">
+                <div class="product-image">
+                  <img src="{{ product.featured_image | image_url }}" alt="product image" id="selectedImage">
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</section>
+
+<script>
+$(document).ready(()=>{
+  var variant = {{ product.variants | json }};
+    $('body').on('change', '.pdp-detail-inner .variant-part :radio',(event)=>{
+      var target = $('.pdp-detail-inner .variant-part input:checked');
+      var selectedOption = [];
+        $('.pdp-detail-inner .variant-part input:checked').each((i,input)=>{
+            selectedOption.push($(input).val());
+        });
+
+        $(variant).each((i,variant)=>{
+          if(JSON.stringify(variant.options) == JSON.stringify(selectedOption))
+           $.get(`?variant=${variant.id}&section_id=main-product`,(data)=>{
+             $('.pdp-detail-inner input[name="id"]').attr('value',variant.id);
+             $('.pdp-detail-inner .pdp-name .pdp-price').html($(data).find('.pdp-detail-inner .pdp-name .pdp-price').html());
+             $('.pdp-detail-inner .pdp-name .discount .save').html($(data).find('.pdp-detail-inner .pdp-name .discount .save').html());
+             if(variant.featured_image){
+               $('.pdp-item img:first').attr('src', variant.featured_image.src);
+             }
+             {% if section.settings.image_group == true %}
+             if ($('.pdp-slider').hasClass('slick-initialized')) {
+                $('.pdp-slider').slick('unslick');
+            }
+             $('.pdp-slider').html($(data).find('.pdp-slider').html());        
+             $('.pdp-slider').slick({
+               infinite: false,
+               slidesToShow: 2,
+               slidesToScroll: 2,
+               arrows: true,
+               dots: false,
+               speed: 500,
+               responsive: [
+                  {
+                    breakpoint: 1921,
+                    settings: {
+                      slidesToShow: 2,
+                      slidesToScroll: 2,
+                    },
+                  },
+                  {
+                    breakpoint: 1281,
+                    settings: {
+                      slidesToShow: 1,
+                      slidesToScroll: 1,
+                    },
+                  },
+                ],
+             });
+               {% endif %}
+             $('.pdp-detail-inner #variant-inventory .inventory-change').html($(data).find('.pdp-detail-inner #variant-inventory .inventory-change').html());
+             $('.pdp-detail-inner .product--add-to-cart span').html($(data).find('.pdp-detail-inner .product--add-to-cart span').html());
+             var newUrl = `${window.location.pathname}?variant=${variant.id}`;
+             window.history.pushState({ path: newUrl }, '', newUrl);
+             compareOptions(target.attr('data-index'));
+        });
+    });
+});
+
+$('.pdp-detail-inner .variant-part').each((i,ele)=>{
+        $(ele).find('label').eq(0).click();
+    });
+});
+
+function compareOptions(index) {
+var selectedColor = $(".pdp-detail-inner .variant-part input:checked");
+  if (selectedColor.length < 0 ) return;
+
+  var priceValues = selectedColor.attr("data-price").split(",");
+  var comparePriceValues = selectedColor.attr("data-compare-price").split(",");
+  var discountValues = selectedColor.attr("data-discount").split(",");
+
+  if(priceValues){
+  console.log("Price:", priceValues);
+  console.log("Compare at:", comparePriceValues);
+  console.log("Discount:", discountValues);
   }
+  $(".pdp-detail-inner .pdp-size-selecter ul li label").each(function (index) {
+    $(this).find(".option-price").html(`Get At Rs.${priceValues[index]}`);
+    $(this).find(".option-compare-price").html(`Rs.${comparePriceValues[index]}`);
+    $(this).find(".discount-price").html(`${discountValues[index]}% OFF`);
+  });
+}
+
+  $(document).ready (function () {
+    var viewerCountElement = $(".pdp-detail-inner .product-viewer-count").find('#viewer-count');
+    function generateRandomViewers() {
+      return Math.floor(Math.random() * 100) + 1;
+    }
+
+    function updateViewerCount() {
+      var count = generateRandomViewers();
+      viewerCountElement.innerText = count;
+    }
+
+    updateViewerCount();
+    setInterval(updateViewerCount, 10000);
+  });
+  
+// FANCYBOX GALLERY
+$(document).ready(function() {
+  $('[data-fancybox="gallery"]').fancybox({
+    loop: true, 
+    buttons: [   
+      "zoom",
+      "share",
+      "slideShow",
+      "fullScreen",
+      "download",
+      "thumbs",
+      "close"
+    ],
+    protect: true 
+  });
+});
+</script>
+
+{% schema %}
+{
+  "name": "Main Product",
+  "class": "main-product-template",
+  "settings": [
+    {
+      "type": "text",
+      "id": "details-header",
+      "label": "Heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "discount",
+      "label": "Show Discount",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "discount_text",
+      "default": "SAVE [discount]%",
+      "info": "[discount] add to display discount anywhere in discount line",
+      "label": "Discount Type"
+    },
+    {
+      "type": "text",
+      "id": "discount_option",
+      "label": "Enter Option Name: ",
+      "info": "Add title of option in which you want to show discount.e.g. 'Fabric' or 'Size'"
+    },
+    {
+      "type": "checkbox",
+      "id": "image_group",
+      "label": "Show Variant Images Only",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_title",
+      "name": "Product title",
+      "limit": 1
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1
+    },
+    {
+      "type": "discount",
+      "name": "Discount",
+      "limit": 1
+    },
+    {
+      "type": "color",
+      "name": "Color",
+      "limit": 1
+    },
+    {
+      "type": "size",
+      "name": "Size",
+      "limit": 1
+    },
+    {
+      "type": "cart_button",
+      "name": "Cart button",
+      "limit": 1
+    },
+    {
+      "type": "advance_products",
+      "name": "Advance Products",
+      "settings": [
+        {
+          "type": "product_list",
+          "id": "add-on",
+          "label": "Product Add Ons"
+        }
+      ]
+    }
+  ]
+}
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

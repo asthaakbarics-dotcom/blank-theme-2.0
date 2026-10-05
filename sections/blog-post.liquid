@@ -1,0 +1,53 @@
+{% if section.settings.blog != blank %}
+  <div class="wrapper">
+    <section class="the-journal">
+      <div class="container">
+        <div class="new-arrivals-inner">
+          <div class="new-ar-btn">
+            <div class="arrow-btn">
+              <span>The Journal</span>
+            </div>
+          </div>
+          <div class="new-ar-product product-card-main">
+            <div class="journal-wrapper">
+              {% for blog in section.settings.blog %}
+                <div class="journal-blog">
+                  <a href="#">
+                    <div class="jr-blog-img">
+                      <img src="{{ blog.image | image_url }}" alt="Journal Image" width="100%" height="auto">
+                    </div>
+                    <div class="jr-blog-content">
+                      <div class="sh2">{{ blog.title }}</div>
+                      <div class="sh1">{{ blog.created_at | date: '%b %d, %y' }}</div>
+                    </div>
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "Blog post",
+  "tag": "section",
+  "class": "section-blog-post blog-section",
+  "settings": [{
+    "type": "blog",
+    "id": "blog",
+    "label": "Blog"
+  },
+  {
+    "type": "text",
+    "id": "button_text",
+    "label": "button",
+    "default": "View all"
+  }],
+  "presets": [{
+    "name": "Blog post"
+  }]
+}
+{% endschema %}

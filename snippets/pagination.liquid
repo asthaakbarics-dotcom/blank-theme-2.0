@@ -1,0 +1,98 @@
+{% if section.settings.loading-type == 'pagination' %}
+{%- if paginate.parts.size > 0 -%}
+ <div class="collection-pagination">
+    {%- if paginate.previous -%}
+     <a href="{{ paginate.previous.url }}{{ anchor }}" class="page-btn prev-btn disable">
+           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14"><g><g><path d="M.593 7.724h16.78l.026.071c-.279.27-.558.542-.84.808-1.552 1.488-3.108 2.97-4.66 4.454l-.048.043.588.494a1689.81 1689.81 0 0 0 3.927-3.747c.728-.694 1.456-1.385 2.18-2.083.326-.314.326-.479-.005-.797C16.532 5.045 14.27 2.922 12.261 1l-.558.444c1.765 1.687 3.779 3.66 5.544 5.348.056.055.135.102.17.223H.593"></path><path fill="none" stroke="#000" stroke-miterlimit="20" stroke-width=".3" d="M.593 7.724h16.78l.026.071c-.279.27-.558.542-.84.808-1.552 1.488-3.108 2.97-4.66 4.454l-.048.043v0l.588.494a1689.81 1689.81 0 0 0 3.927-3.747c.728-.694 1.456-1.385 2.18-2.083.326-.314.326-.479-.005-.797C16.532 5.045 14.27 2.922 12.261 1v0l-.558.444v0c1.765 1.687 3.779 3.66 5.544 5.348.056.055.135.102.17.223H.593"></path></g></g></svg>
+      </a>
+   {% endif %}
+  
+    <ul>
+       {%- for part in paginate.parts -%}
+         {%- if part.is_link -%}
+            <li>
+                <a href="{{ part.url }}{{ anchor }}">{{- part.title -}}</a>
+            </li>
+            {%- else -%}
+               {%- if part.title == paginate.current_page -%}
+           <li>
+                <a href="{{ part.url }}{{ anchor }}">[{{- part.title -}}]</a>
+            </li>
+      {%- else -%}
+                  <li>
+                <a href="{{ part.url }}{{ anchor }}">{{- part.title -}}</a>
+            </li>
+            {% endif %}
+          {% endif %}
+       {% endfor %}
+    </ul>
+   
+{%- if paginate.next -%}
+  <a href="{{ paginate.next.url }}{{ anchor }}" class="page-btn next-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="14" viewBox="0 0 20 14"><g><g><path d="M.593 7.724h16.78l.026.071c-.279.27-.558.542-.84.808-1.552 1.488-3.108 2.97-4.66 4.454l-.048.043.588.494a1689.81 1689.81 0 0 0 3.927-3.747c.728-.694 1.456-1.385 2.18-2.083.326-.314.326-.479-.005-.797C16.532 5.045 14.27 2.922 12.261 1l-.558.444c1.765 1.687 3.779 3.66 5.544 5.348.056.055.135.102.17.223H.593"></path><path fill="none" stroke="#000" stroke-miterlimit="20" stroke-width=".3" d="M.593 7.724h16.78l.026.071c-.279.27-.558.542-.84.808-1.552 1.488-3.108 2.97-4.66 4.454l-.048.043v0l.588.494a1689.81 1689.81 0 0 0 3.927-3.747c.728-.694 1.456-1.385 2.18-2.083.326-.314.326-.479-.005-.797C16.532 5.045 14.27 2.922 12.261 1v0l-.558.444v0c1.765 1.687 3.779 3.66 5.544 5.348.056.055.135.102.17.223H.593"></path></g></g></svg>
+  </a>
+{% endif %}
+ </div>
+{% endif %}
+{% endif %}
+  
+{% if section.settings.loading-type == 'load-more'%}
+   <div class="load-more-wrapper">
+      <button id="load-more" class="btn-bg-border" data-next-page="{{ paginate.next.url }}">
+        Load More
+      </button>
+    </div>
+{% endif %}
+
+{% if section.settings.loading-type == 'on-scroll'%}
+  <div class="loader" style="display: none;">
+    <div class="spinner-box">
+      <div class="pulse-container">  
+        <div class="pulse-bubble pulse-bubble-1"></div>
+        <div class="pulse-bubble pulse-bubble-2"></div>
+        <div class="pulse-bubble pulse-bubble-3"></div>
+      </div>
+</div>
+  </div>
+  {%- if paginate.next -%}
+    <a id="next-page" href="{{ paginate.next.url }}" style="display: none;"></a>
+  {% endif %}
+{% endif %}
+
+<style>
+@keyframes pulse {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: .25;
+    transform: scale(.75);
+  }
+}
+
+.pulse-container {
+  width: 120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pulse-bubble {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--Pistachio-Green);
+}
+
+.pulse-bubble-1 {
+    animation: pulse .4s ease 0s infinite alternate;
+}
+.pulse-bubble-2 {
+    animation: pulse .4s ease .2s infinite alternate;
+}
+.pulse-bubble-3 {
+    animation: pulse .4s ease .4s infinite alternate;
+}
+
+</style>

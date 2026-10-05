@@ -1,0 +1,210 @@
+<div class="step-container">
+  <div class="step active">
+    <div class="step-number">1</div>
+      <button class="tablinks btn-bg-border" onclick="nextItem(event, 'box')" id="defaultOpen">Select A Gift Box</button>
+    </div>
+  <div class="line"></div>
+  <div class="step">
+    <div class="step-number">2</div>
+     <button class="tablinks btn-bg-border" onclick="nextItem(event, 'product')">Curate With Products</button>
+  </div>
+  <div class="line"></div>
+  <div class="step">
+    <div class="step-number">3</div>
+      <button class="tablinks btn-bg-border" onclick="nextItem(event, 'preview')">Preview Gift</button>
+  </div>
+</div>
+
+<section class="section-{{ section.id }} tabcontent" id="box" data-section-gift-box >
+  <div class="wrapper container">
+    <h2 class="h1">Box of Yours Choice</h2>
+    <div class="gift-box-step-1">
+      {% for product in section.settings.step-1 %}
+        <div class="gift-card" data-product="{{ product.handle }}">
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+</section>
+
+<section class="section-{{ section.id }} tabcontent" id="product" data-section-gift-item >
+  <div class="wrapper container">
+    <h2 class="h1">Gift of Yours Choice</h2>
+    <div class="gift-box-step-2">
+      {% for product in section.settings.step-2 %}
+        <div class="gift-card" data-product="{{ product.handle }}">
+        </div>
+      {% endfor %}
+      </div>
+  </div>
+</section>
+
+<section class="section-{{ section.id }} tabcontent" id="preview" data-section-gift >
+  <div class="wrapper container">
+    <h2 class="h1">Your Own Box</h2>
+    <div class="gift-box-step-3">
+        <div class="gift-card" data-product="{{ product.handle }}">
+        </div>
+      </div>
+      <button type="button" class="giftbox-add btn-bg-border" style="display: block; margin: 0 auto">Add GiftBox to Cart </button>
+  </div>
+</section>
+
+<script>
+  var step1 = $('.gift-box-step-1'),
+  step2 = $('.gift-box-step-2');
+  step3 = $('.gift-box-step-3');
+  step1.find('.gift-card').each(function(){
+    var giftCard = $(this);
+    var productHandle = giftCard.attr('data-product');
+    //console.log("Giftcard:", giftCard);
+    if(giftCard && productHandle){
+      $.get(`/products/${productHandle}?section_id=gift-card`, function (data) {
+         //console.log("Fetched Data:", data);
+        step1.append($(data).find(".product-container").html());
+      });
+    }
+  });
+
+   step2.find('.gift-card').each(function(){
+    var giftCard = $(this);
+    var productHandle = giftCard.attr('data-product');
+    //console.log(giftCard, productHandle);
+    if(giftCard && productHandle){
+      $.get(`/products/${productHandle}?section_id=gift-card`, function (data) {
+        // console.log("Fetched Data:", data);
+        step2.append($(data).find(".product-container").html());
+      });
+    }
+  });
+
+function nextItem(event, step) {
+  var tabcontent = $(".tabcontent");
+  var tablinks = $(".tablinks");
+  tabcontent.hide();
+  console.log($(event.target));
+  tablinks.removeClass("active");
+  $("#" + step).show();
+  $(event.target).addClass("active");
+
+  if(step === 'preview'){
+    console.log("yes")
+    selectedGifts();
+  }
+}
+$()
+$('#defaultOpen').click();
+
+  var selectedItems = []; 
+  var handles = [];
+$("body").on('click', '.gift-box-step-1 .gift-card-product', function(e){ 
+  var productId = $(this).closest('.gift-box-step-1 .gift-box').find('input[name="selected_product[]"]');
+  var giftBoxHandle = $(this).closest('.gift-box-step-1 .gift-box').attr('data-product');
+  var btn = $(this).text('Added');
+  btn.attr('disabled','disabled');
+  handles.push(giftBoxHandle);
+  selectedItems.push(productId.val());
+  console.log(selectedItems);
+});
+
+$("body").on('click', '.gift-box-step-2 .gift-card-product', function(e){
+  var boxItem = $(this).closest('.gift-box-step-2 .gift-box').find('input[name="selected_product[]"]');
+  var giftProductHandle = $(this).closest('.gift-box-step-2 .gift-box').attr('data-product');
+  var btn = $(this).text('Added');
+  btn.attr('disabled','disabled');
+  handles.push(giftProductHandle);
+  selectedItems.push(boxItem.val());
+  console.log(selectedItems);
+});
+
+function selectedGifts(){
+  step3.find('.gift-card').empty();
+  console.log(handles)
+    handles.forEach(function(handle) {
+    $.get(`/products/${handle}?section_id=gift-card`, function (data) {
+      step3.prepend($(data).find(".product-container").html());
+      var btn = step3.find('.gift-card-product');
+      btn.hide();
+    });
+  });
+}
+
+$("body").on("click", '[data-section-gift] .giftbox-add', function(){
+    const giftId = `giftbox_${Date.now()}`;
+    console.log("gift Id:", giftId);
+    const items = selectedItems.map(productId => ({
+      id: productId,
+      quantity: 1,
+      properties: {
+        _gift_id: giftId
+      }
+    }));
+    console.log(items)
+    $.ajax({
+      url: '/cart/add.js',
+      method: 'POST',
+      contentType: "application/json",
+      data: JSON.stringify({items}),
+      success: function () {
+        console.log('Bundle added successfully');
+        updateCart();
+        setTimeout(function () {
+          $(".mini-cart").addClass("active-cart");
+          $("body").addClass("active-cart");
+        }, 300);
+      },
+      error: function (error) {
+        console.log("Error adding bundle", error);
+      }
+    });
+  });
+
+function updateCart() {
+  // section rendering
+  $.get("cart?section_id=main-cart", function (data) {
+    console.log("Cart Data:", data);
+    $("section.main_cart").html($(data).html());
+  });
+
+  $.get("cart?section_id=cart-drawer", function (data) {
+    $("section.mini-cart").html($(data).html());
+    $(".mini-cart-body").html($(data).find(".mini-cart-body").html());
+  });
+    updateCartTotal();
+}
+
+function updateCartTotal() {
+  $.getJSON("/cart.js", function (cart) {
+    updateFreeShippingBar(cart.total_price);
+  });
+}
+</script>
+
+{% schema %}
+{
+  "name": "Gift Builder",
+  "settings":[
+    {
+      "type": "product_list",
+      "id": "step-1",
+      "label": "Select Your Box here"
+    },
+    {
+      "type": "product_list",
+      "id": "step-2",
+      "label": "Select Your gift items here"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "label": "Text alignment",
+      "default": "right"
+    }
+  ],
+    "presets":[
+      {
+        "name":"Gift Builder"
+      }
+    ]
+}
+{% endschema %}

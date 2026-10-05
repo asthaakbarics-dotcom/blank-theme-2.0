@@ -1,0 +1,56 @@
+{% if block.settings.cell-type == 'header' %}
+  <th {{ block.shopify_attributes }}>
+  {% elsif block.settings.cell-type == 'body' %}
+    <td {{ block.shopify_attributes }}>
+{% endif %}
+
+{% content_for 'blocks' %}
+    
+{% if block.settings.cell-type == 'header' %}
+  </th>
+  {% elsif block.settings.cell-type == 'body' %}
+    </td>
+{% endif %}
+
+{% schema %}
+  {
+    "name": "Table cell",
+    "blocks": [
+      {
+        "type": "@theme"
+      }
+    ],
+    "settings": [
+      {
+        "type": "select",
+        "id": "cell-type",
+        "label": "Select the type of Cell",
+        "options": [
+          {
+            "value": "header",
+            "label": "Head cell"
+          },
+          {
+            "value": "body",
+            "label": "Body Cell"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Header Cell",
+        "settings": {
+          "cell-type":"header"
+        },
+      },
+      {
+        "name":"Body Cell",
+        "settings":
+        {
+           "cell-type":"body"
+        }
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,43 @@
+<div class="product-container" style="width:33.33%">
+  {% unless product.tags contains 'private' %}
+  <div class="cm-ar-pr gift-box" data-product="{{ product.handle }}">
+      <input type="hidden" name="selected_product[]" id="{{ product.selected_or_first_available_variant.id }}" value="{{ product.selected_or_first_available_variant.id }}">
+    <div class="product-card">
+    <div class="product-image">
+      <a href="{{ product.url }}">
+      <img src="{{ product.featured_image| image_url }}" alt="New arrivals">
+      </a>
+      <a href="{{ product.url }}" class="cart-icon">
+        {% render 'icon-list', icon_type: 'cart' %}
+      </a>
+    </div>
+    <div class="product-content">
+      <div class="product-details">
+        <h3 class="product-name">{{ product.title }}</h3>
+        <div class="sh1 price">{{ product.price | money_with_currency }}</div>
+      </div>
+  
+      <div class="pr-shop-btn">
+                 {%- if product.selected_or_first_available_variant.inventory_quantity > 0 -%}
+                  <button type="button" class=" gift-card-product btn-bg-border">
+                    <span>{{ 'products.product.add_gift' | t }}</span>
+                    {% render 'icon-list', icon_type: 'cart-arrow' %}
+                  </button>
+                {%- else -%}
+                  <button type="button" class="product--add-to-cart btn-bg-border" disabled>
+                    <span>Sold Out</span>
+                    {% render 'icon-list', icon_type: 'cart-arrow' %}
+                  </button>
+                {%- endif -%}
+            </div>
+      </div>
+    </div>
+  </div>
+    {% endunless %}
+</div>
+{% schema %}
+  {
+    "name": "Gift Card Product",
+    "settings": []
+  }
+{% endschema %}

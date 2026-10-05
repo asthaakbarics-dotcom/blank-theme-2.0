@@ -1,0 +1,56 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "blogs_nbHG8q": {
+      "type": "blogs",
+      "blocks": {
+        "blog_FGRwRx": {
+          "type": "blog",
+          "settings": {
+            "blog": "news",
+            "blog_title": "",
+            "url": ""
+          }
+        },
+        "blog_hhKwUA": {
+          "type": "blog",
+          "settings": {
+            "blog": "paring-concepts-with-sundea-muse",
+            "blog_title": "",
+            "url": ""
+          }
+        },
+        "blog_Fdc7UP": {
+          "type": "blog",
+          "settings": {
+            "blog": "summer-wear",
+            "blog_title": "",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "blog_FGRwRx",
+        "blog_hhKwUA",
+        "blog_Fdc7UP"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "blogs_nbHG8q"
+  ]
+}

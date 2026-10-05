@@ -1,0 +1,27 @@
+<div class="container recommendations-container">
+  {% render 'product-recommendation', recommendations: recommendations, title: section.settings.title, addbutton: section.settings.button %} 
+</div>
+{% schema %}
+{
+  "name": "Product Recommendation",
+  "tag": "section",
+  "class": "section-recommendation new-arrivals section-space recommendations-container",
+  "settings": [{
+    "type": "text",
+    "id": "title",
+    "label": "Title",
+    "default":"Title"
+  },
+ {
+    "type": "text",
+    "id": "button",
+    "label": "Title",
+    "default":"Title"
+  }],
+  "presets":[
+    {
+      "name": "Product Recommendation",
+    }
+  ]
+}
+{% endschema %}

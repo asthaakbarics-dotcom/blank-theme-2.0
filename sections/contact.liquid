@@ -1,0 +1,56 @@
+<div class="wrapper">
+  {% if section.settings != blank %}
+    <section class="contact-wrapper">
+      <div class="container">
+        <div class="contact-inner-wp">
+          {% if section.settings.contact-img and section.settings.contact-content != blank %}
+            <div class="contect-left">
+              <div class="cm-co-img">
+                <img src="{{ section.settings.contact-img |image_url }}" alt="Contact">
+              </div>
+              <div class="contact-content">
+                <h2>Want to write us a love letter?</h2>
+                <h5>
+                  Our friendly customer service team are always happy to help (seriously, they’re online 24/7!). From
+                  size-swaps to shout outs on your new look, our hype girls are here to help. Please fill out our easy
+                  contact from and one of our Sundae Sweethearts will get back to you as soon as possible.
+                </h5>
+                <h5>
+                  Contact form not working? Email us directly at <a href="#">love@sundaemuse.com</a> or use the Live
+                  Chat for an even quicker response.
+                </h5>
+              </div>
+            </div>
+          {% endif %}
+          <div class="contect-right">
+            {% render 'contact-form' %}
+            <div class="cm-co-img">
+              <img src="{{ section.settings.contact-img | image_url }}" alt="Contact">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% schema %}
+{
+  "name": "Contact Us",
+  "class": "section-contact",
+  "settings": [
+      {
+        "type": "image_picker",
+        "id": "contact-img",
+        "label": "Select Image Here"
+      },
+      {
+        "type": "richtext",
+        "id": "contact-content",
+        "label": "Content here"
+      },
+  ],
+  "presets": [{
+    "name": "Contact Us"
+  }],
+}
+{% endschema %}

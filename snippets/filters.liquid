@@ -1,0 +1,77 @@
+<div class="filter-wrapper">
+  <div class="sh3 filter-lable">Filter/sort <span></span></div>
+  <div class="filter-inner" data-id="{{ section.id }}">
+    {% for filter in data.filters %}
+      <div class="filter-var">
+        <div class="sh3 filter-var-lable">
+          {{ filter.label }}
+          <span></span>
+        </div>
+        {%- case filter.type -%}
+          {% when 'boolean','list' %}
+            <ul>
+              {% for filter_value in filter.values %}
+                <li>
+                  <input
+                    type="checkbox"
+                    id="{{ filter_value.label }}"
+                    name="{{ filter.param_name }}"
+                    value="{{ filter_value.value }}"
+                    {% if filter.false_value.active -%}
+                      checked
+                    {%- endif %}
+                    {% if filter_value.count == 0 and filter_value.active == false -%}
+                      disabled
+                    {%- endif %}
+                     {% if filter_value.active %}
+                      checked
+                    {% endif %}
+                  >
+                  <label for="{{ filter_value.label }}">{{ filter_value.label }}</label>
+                </li>
+              {% endfor %}
+            </ul>
+          {% when 'price_range' %}
+            <div class="range_container">
+              <div class="sliders_control">
+                <input 
+                  id="fromSlider" 
+                  type="range" 
+                  value="{% if filter.min_value.value %}{{ filter.min_value.value }}{% else %}0{% endif %}" 
+                  min="{{ filter.range_min | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  max="{{ filter.range_max | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  step="100">
+            
+                <input 
+                  id="toSlider" 
+                  type="range" 
+                  value="{% if filter.min_value.value %}{{ filter.max_value.value }}{% else %}{{ filter.range_max }}{% endif %}" 
+                  min="{{ filter.range_min | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  max="{{ filter.range_max | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  step="100">
+              </div>
+              <br>
+              <div class="form_control flex">
+                <input class="btn-bg-border" type="input" id="fromInput" 
+                  value="{% if filter.min_value.value %}{{ filter.min_value.value }}{% else %}0{% endif %}" 
+                  min="{{ filter.range_min | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  max="{{ filter.range_max | money_without_currency | replace: ',', '' | plus: 0 }}" />
+                <input class="btn-bg-border" type="input" id="toInput" 
+                  value="{% if filter.max_value.value %}{{ filter.max_value.value }}{% else %}{{ filter.range_max }}{% endif %}" 
+                  min="{{ filter.range_min | money_without_currency | replace: ',', '' | plus: 0 }}" 
+                  max="{{ filter.range_max | money_without_currency | replace: ',', '' | plus: 0 }}" />
+              </div>
+            </div>
+        {%- endcase -%}
+      </div>
+    {% endfor %}
+    <button type="reset" id="clear-filters" class="btn-bg-border">Clear All</button>
+        {% if template.name contains 'search' %}
+          {% render 'sort-by', data:search %}
+        {% elsif template.name contains 'collection' %}
+          {% render 'sort-by', data: collection %}
+        {% else %}
+          No Sort Options Available.
+        {% endif%}
+  </div>
+</div>

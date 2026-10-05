@@ -1,0 +1,96 @@
+{% if section.settings['hero-image'] != blank %}
+  <section class="hero-section">
+    <img class="main-banner" src="{{ section.settings.hero-image | image_url }}" alt="banner Image">
+    {% if section.settings['hero-image'] == blank %}
+      {{ 'hero-apparel-1' | placeholder_svg_tag }}
+    {% endif %}
+    <img class="main-banner-mob" src="{{ section.settings.mob_img | image_url }}" alt="banner mobile Image">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-slider">
+          <div class="hero-sl-item">
+            <a href="#">
+              <img src="{{ section.settings.slider_image_1 | image_url }}" alt="Slider image">
+              {% if section.settings.slider_image_1 == blank %}
+                {{ 'product-1' | placeholder_svg_tag }}
+              {% endif %}
+            </a>
+          </div>
+          <div class="hero-sl-item">
+            <a href="#">
+              <img src="{{ section.settings.slider_image_2 | image_url }}" alt="Slider image">
+              {% if section.settings.slider_image_2 == blank %}
+                {{ 'product-2' | placeholder_svg_tag }}
+              {% endif %}
+            </a>
+          </div>
+          <div class="hero-sl-item">
+            <a href="#">
+              <img src="{{ section.settings.slider_image_3 | image_url }}" alt="Slider image">
+              {% if section.settings.slider_image_3 == blank %}
+                {{ 'product-3' | placeholder_svg_tag }}
+              {% endif %}
+            </a>
+          </div>
+          <div class="hero-sl-item">
+            <a href="#">
+              <img src="{{ section.settings.slider_image_4 | image_url }}" alt="Slider image">
+              {% if section.settings.slider_image_4 == blank %}
+                {{ 'product-4' | placeholder_svg_tag }}
+              {% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Hero section",
+  "class": "hero-slider",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "hero-image",
+      "label": "Hero Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mob_img",
+      "label": "Mobile Image"
+    },
+    {
+      "type": "video",
+      "id": "banner_video",
+      "label": "Banner Video"
+    },
+    {
+      "type": "image_picker",
+      "id": "slider_image_1",
+      "label": "slider-image-1"
+    },
+    {
+      "type": "image_picker",
+      "id": "slider_image_2",
+      "label": "slider-image-2"
+    },
+    {
+      "type": "image_picker",
+      "id": "slider_image_3",
+      "label": "slider-image-3"
+    },
+    {
+      "type": "image_picker",
+      "id": "slider_image_4",
+      "label": "slider-image-4"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero slider"
+}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,90 @@
+<section class="insta-section">
+  <div class="container">
+    <div class="new-arrivals-inner">
+      <div class="new-ar-btn">
+        {% if section.settings.title != blank %}
+          <a href="#" class="arrow-btn">
+            <span>{{ section.settings.title }}</span>
+            {% render 'icon-list', icon_type: 'arrow-btn' %}
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="new-ar-product">
+        <div class="insta-wrapper">
+          {% for block in section.blocks %}
+            <div class="insta-items">
+              <a href="#">
+                <img src="{{ block.settings.image | image_url }}" alt="Insta Image">
+                {% if block.settings.image == blank %}
+                  {{ 'product-5' | placeholder_svg_tag }}
+                {% endif %}
+                <div class="insta-btn">
+                  <div class="btn-bg-border">
+                    <span>{{ block.settings.button_look }}</span>
+                    {% render 'icon-list', type: 'btn-bg-border' %}
+                  </div>
+                  <span>
+                    {% render 'icon-list', type: 'btn-bg-border-2' %}
+                  </span>
+                </div>
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="mob-shop-all-btn">
+          <a href="#" class="btn-bg-border">
+            <span>Shop insta looks</span>
+            {% render 'icon-list', type: 'btn-bg-border' %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop Instagram",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Header"
+    },
+  ],
+  "blocks":[
+    {
+    "name": "Shop Insta Looks",
+    "type":"shop_instagram",
+    "settings":[
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Instagram Post Image"
+    },
+    {
+      "type": "text",
+      "id": "button_look",
+      "label": "Shop the look"
+    }
+    ],
+    },
+  ],
+  "presets": [
+    {
+      "name": "Shop Instagram",
+      "blocks":[
+        {
+          "type":"shop_instagram",
+          "settings":{
+            "image":"",
+            "button_look":"Shop The Look"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

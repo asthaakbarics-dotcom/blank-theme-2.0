@@ -1,0 +1,20 @@
+{% render 'mini-cart' %}
+
+{% schema %}
+{
+  "name": "Cart Drawer",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "recommendations",
+      "label": "Similar Products",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cart Drawer"
+    }
+  ]
+}
+{% endschema %}

@@ -1,19 +1,191 @@
+<div id="shopify-section-footer" class="shopify-section">
+  <footer>
+    {% if section.settings.newsletter_heading != blank %}
+      <div class="container">
+        <div class="footer-inner">
+          <div class="newslatter">
+            <div class="newslatter-form">
+              <h3>{{ section.settings.newsletter_heading }}</h3>
+
+              <form
+                id="email_signup_footer"
+                novalidate="novalidate"
+                class="klaviyo_styling klaviyo_gdpr_embed_LEGwQ8"
+                action="//manage.kmail-lists.com/subscriptions/subscribe"
+                data-ajax-submit="//manage.kmail-lists.com/ajax/subscriptions/subscribe"
+                method="GET"
+              >
+                <div class="inner-form">
+                  <input type="hidden" name="g" value="LEGwQ8">
+                  <input type="email" placeholder="Email" name="email" id="email">
+                  <button type="submit" id="btn_submit1">
+                    {% render 'icon-list', icon_type: 'footer-submit' %}
+                  </button>
+                </div>
+                <div class="klaviyo_messages">
+                  <div class="success_message" style="display:none;"></div>
+                  <div class="error_message" style="display:none;"></div>
+                </div>
+                <div id="email_subscribe"></div>
+              </form>
+            </div>
+
+            <div class="footer-insta">
+              <a href="https://www.instagram.com/sundaemuse/" target="_blank">
+                <img
+                  src="//sundae-muse.com/cdn/shop/files/341000480_273076598382472_6738613220909668970_n.jpg?v=1681620366"
+                  alt="social post by sundaemuse"
+                >
+                <span>
+                  {% render 'icon-list', icon_type: 'footer-insta' %}
+                </span>
+              </a>
+            </div>
+
+            <div class="social-icon">
+              <ul>
+                <li>
+                  <a href="https://www.instagram.com/sundaemuse/" target="_blank">
+                    {% render 'icon-list', icon_type:'instagram' %}
+                  </a>
+                </li>
+
+                <li>
+                  <a href="https://www.facebook.com/sundaemuse" target="_blank">
+                    {% render 'icon-list', icon_type:'facebook' %}
+                  </a>
+                </li>
+
+                <li>
+                  <a href="https://www.pinterest.com/sundaemuse" target="_blank">
+                    {% render 'icon-list', icon_type:'pinterest' %}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="footer-right">
+            <div class="footer-menu">
+              <h3>Sundae Muse</h3>
+
+              <ul>
+                <li>
+                  <!-- Footer menu -->
+                  {% if linklists.footer != blank %}
+                    {% for link in linklists.footer.links -%}
+                      {{ link.title | link_to: link.url -}}
+                      <br>
+                      <br>
+                    {%- endfor -%}
+                  {%- endif %}
+                </li>
+              </ul>
+
+              <div class="footer-menu f-third-menu mob-show-foo">
+                <h3><span>The</span> Nitty Gritty</h3>
+
+                <ul>
+                  <li>
+                    <a href="/pages/terms-conditions">T&amp;CS</a>
+                  </li>
+
+                  <li>
+                    <a href="/pages/privacy-policy">PRIVACY POLICY</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="footer-menu f-second-menu">
+              <h3>Customer Care</h3>
+
+              <ul>
+                <li>
+                  {% if linklists['footer-sidemenu'] != blank %}
+                    {% for link in linklists['footer-sidemenu'].links %}
+                      {{ link.title | link_to: link.url -}}
+                      <br>
+                      <br>
+                    {% endfor %}
+                  {% endif %}
+                </li>
+              </ul>
+            </div>
+            <div class="footer-menu f-third-menu desk-show">
+              <h3><span>The</span> Nitty Gritty</h3>
+              <ul>
+                <li>
+                  {% if linklists['footer-last-menu'] != blank %}
+                    {% for link in linklists['footer-last-menu'].links %}
+                      {{ link.title | link_to: link.url -}}
+                      <br>
+                      <br>
+                    {% endfor %}
+                  {% endif %}
+                </li>
+              </ul>
+              <select>
+                <option>{{ country_option_tags }}</option>
+              </select>
+              <div class="copy-rights">
+                <div class="sh1">
+                  <p>
+                    ©{{ 'now' | date: '%Y' }}
+                    {{ 'layout.footer.copyright' | t }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </footer>
+
+  <script>
+    $('#btn_submit1').on('click', function (e) {
+      e.preventDefault();
+      var form = $(this).closest('form');
+
+      var emailReg = /^([\w-\.]+@([\w-]+\.)+[\w-]{2,4})?$/;
+
+      var email = $('#email').val();
+
+      $('.error').hide();
+      var x = true;
+      if ((email == "") || (!emailReg.test(email))) {
+        $('#email').css('border-color', '#ff0000');
+        x = false;
+      } else {
+        $('#email').css('border-color', '#707070');
+      }
+
+      if (x == false) {
+        return false;
+      } else {
+        form.submit();
+      }
+    });
+  </script>
+  <!--
+    <script type="text/javascript">
+      KlaviyoSubscribe.attachToForms('#email_signup_footer', {
+        hide_form_on_success: true,
+        success_message: "Please confirm the signing up, check your mail!"
+      });
+    </script>
+  -->
+</div>
+
 {% schema %}
 {
   "name": "Footer",
   "settings": [
     {
-      "id": "show_copyright",
-      "type": "checkbox",
-      "label": "Show copyright information",
-      "info": "The Copyright is shown for the awareness Purpose."
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter Heading"
     }
   ]
 }
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

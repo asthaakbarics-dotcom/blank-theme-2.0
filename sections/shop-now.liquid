@@ -1,0 +1,62 @@
+<section class="shop-all" data-section="index-shop-all">
+  <div class="container">
+    <div class="new-arrivals-inner">
+      <div class="new-ar-btn">
+        {% if section.settings.shop_all_title != blank %}
+          <a href="/collections" class="arrow-btn">
+            <span>{{ section.settings.shop_all_title }}</span>
+            {% render 'icon-list', icon_type: 'shop-all-title' %}
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="new-ar-product">
+        <div class="new-ar-inner">
+          {% for collection in collections limit: 3 %}
+            <div class="cm-ar-pr">
+              <div class="product-card">
+                <div class="product-image">
+                  <a href="{{ collection.url }}">
+                    <img src="{{ collection.featured_image | image_url }}">
+                    {% if collection.featured_image == blank %}
+                      {{ 'product-6' | placeholder_svg_tag }}
+                    {% endif %}
+                  </a>
+                </div>
+                <div class="product-content">
+                  <div class="pr-shop-btn">
+                    <a href="/collections/" class="btn-bg-border">
+                      <span>{{ collection.title }}</span>
+                      {% render 'icon-list', icon-type: 'shop-border' %}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop Now",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "shop_all_title",
+      "label": "Title"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop Now",
+      "settings": {
+        "shop_all_title":"<p>Shop Now</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

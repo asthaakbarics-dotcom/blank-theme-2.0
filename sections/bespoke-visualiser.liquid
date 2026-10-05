@@ -1,0 +1,775 @@
+{% comment %}
+  =============================================================================
+  JEWELLERY BESPOKE VISUALISER — Shopify Section
+  =============================================================================
+  HOW DATA FLOWS:
+  1. Merchant picks a "Charms" collection in the section settings.
+  2. Every product in that collection becomes a draggable charm.
+  3. Chain images are assigned per product type (necklace / bracelet / anklet)
+     via three image pickers in the section settings.
+  4. Chain lengths are configurable as comma-separated values.
+  5. SC_CHARMS JavaScript array is printed by Liquid — no hardcoding needed.
+  =============================================================================
+{% endcomment %}
+
+{%- liquid
+  assign charms_collection = section.settings.charms_collection
+  if charms_collection != blank
+    assign charms_products = collections[charms_collection].products
+  else
+    assign charms_products = blank
+  endif
+  assign chain_lengths_raw = section.settings.chain_lengths | default: '35cm, 40cm, 45cm'
+  assign chain_lengths = chain_lengths_raw | split: ','
+  assign currency_symbol = section.settings.currency_symbol | default: shop.currency
+-%}
+
+<style>
+  footer { display: none !important; }
+
+  .sc-visualiser {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    padding: 30px;
+  }
+
+  #sc_canvas_wrapper { position: relative; }
+
+  #bracelet_canvas {
+    width: 100%;
+    height: auto;
+    border: 1px solid #ccc;
+    background: #fbfbfb;
+  }
+
+  .sc-zoom-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 4px 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .sc-zoom-controls button {
+    width: 28px; height: 28px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px; line-height: 1;
+  }
+  .sc-zoom-controls button:hover { background: #f3f7ff; }
+  .sc-zoom-label {
+    font-size: 12px; color: #555;
+    min-width: 38px; text-align: center;
+  }
+
+  #sc_left_list {
+    list-style: none; padding: 0;
+  }
+  #sc_left_list li {
+    border: 1px solid #ddd; padding: 10px;
+    margin-bottom: 6px; cursor: grab;
+    border-radius: 6px; background: #fff;
+    user-select: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #sc_left_list li:hover { background: #f3f7ff; }
+
+  #sc_selected_list { list-style: none; padding: 0; }
+  #sc_selected_list li {
+    background: #f8f8f8; border: 1px solid #dcdcdc;
+    padding: 7px; margin-bottom: 5px;
+    display: flex; align-items: center; border-radius: 6px;
+  }
+
+  @media (max-width: 768px) {
+    .sc-visualiser { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="sc-visualiser" id="sc-visualiser-{{ section.id }}">
+
+  <div class="builder_left">
+    <h2>{{ section.settings.heading | default: 'Build your jewellery' }}</h2>
+
+    <br>
+    <label for="sc_product_type">Product Type</label>
+    <select id="sc_product_type">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'product_type' -%}
+          <option value="{{ block.settings.type_value }}"
+            {% if block.settings.selected_by_default %}selected{% endif %}>
+            {{ block.settings.type_label }}
+          </option>
+        {%- endif -%}
+      {%- endfor -%}
+    </select>
+
+    <br><br>
+    <label for="sc_chain_length">Chain Length</label>
+    <select id="sc_chain_length">
+      {%- for length in chain_lengths -%}
+        <option value="{{ length | strip }}">{{ length | strip }}</option>
+      {%- endfor -%}
+    </select>
+
+    <br><br>
+    <h3>{{ section.settings.charms_heading | default: 'Charms' }}</h3>
+
+    <ul id="sc_left_list">
+      {%- if charms_products != blank -%}
+        {%- for product in charms_products -%}
+          {%- liquid
+            assign charm_id    = product.handle
+            assign charm_label = product.title
+            assign charm_price = product.price | divided_by: 100.0
+            assign charm_img   = product.featured_image | image_url: width: 200
+          -%}
+          {%- capture charm_json -%}
+            {"id":"{{ charm_id }}","label":"{{ charm_label | escape }}","price":{{ charm_price }},"image":"{{ charm_img }}","product_url":"{{ product.url }}","variant_id":{{ product.first_available_variant.id | default: product.variants.first.id }}}
+          {%- endcapture -%}
+
+          <li class="left-item"
+              draggable="true"
+              data-charm='{{ charm_json | strip }}'>
+            <img src="{{ charm_img }}" alt="{{ charm_label | escape }}"
+                 width="40"
+                 style="border-radius:6px;object-fit:cover;margin-right:8px">
+            {{ charm_label }} +{{ currency_symbol }}{{ charm_price }}
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        <li style="color:#999;cursor:default;">
+          No charms found. Set a charms collection in section settings.
+        </li>
+      {%- endif -%}
+    </ul>
+  </div>
+
+  <div class="builder_center">
+    <div id="sc_canvas_wrapper">
+      <div id="bracelet_canvas" tabindex="0"></div>
+
+      <div class="sc-zoom-controls">
+        <button id="sc_zoom_out" type="button" title="Zoom out">−</button>
+        <span class="sc-zoom-label" id="sc_zoom_label">100%</span>
+        <button id="sc_zoom_in"  type="button" title="Zoom in">+</button>
+        <button id="sc_zoom_reset" type="button" title="Reset">⟲</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="builder_right">
+    <h3>{{ section.settings.summary_heading | default: 'Selected Charms' }}</h3>
+    <ul id="sc_selected_list"></ul>
+
+    <div id="sc_total" style="margin-top:12px;font-weight:bold;"></div>
+
+    {%- if section.settings.show_add_to_cart -%}
+      <button id="sc_add_to_cart"
+              style="margin-top:14px;padding:10px 18px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;width:100%;">
+        {{ section.settings.cart_button_label | default: 'Add to Cart' }}
+      </button>
+      <div id="sc_cart_status" style="margin-top:8px;font-size:13px;color:green;"></div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% comment %} ── JAVASCRIPT ───────────────────────────────────────────────── {% endcomment %}
+<script src="https://cdn.jsdelivr.net/npm/konva@10.3.0/konva.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ─────────────────────────────────────────────────────────────
+     1. CHAIN IMAGES PER PRODUCT TYPE
+        Liquid prints the image URLs from section settings into
+        a JS object so the canvas can swap the chain image when
+        the dropdown changes.
+  ───────────────────────────────────────────────────────────── */
+  const SC_CHAIN_IMAGES = {
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'product_type' -%}
+        {%- if block.settings.chain_image != blank -%}
+          "{{ block.settings.type_value }}": "{{ block.settings.chain_image | image_url: width: 800 }}",
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  };
+
+  /* ─────────────────────────────────────────────────────────────
+     2. CHARMS DATA ARRAY
+        Liquid serialises every product from the charms collection
+        into this JS array. JS never needs to fetch anything.
+  ───────────────────────────────────────────────────────────── */
+  const SC_CHARMS = [
+    {%- if charms_products != blank -%}
+      {%- for product in charms_products -%}
+        {%- liquid
+          assign charm_id    = product.handle
+          assign charm_label = product.title
+          assign charm_price = product.price | divided_by: 100.0
+          assign charm_img   = product.featured_image | image_url: width: 200
+          assign variant_id  = product.first_available_variant.id | default: product.variants.first.id
+        -%}
+        {
+          id:         "{{ charm_id }}",
+          label:      "{{ charm_label | escape }}",
+          price:      {{ charm_price }},
+          image:      "{{ charm_img }}",
+          variantId:  {{ variant_id }},
+          productUrl: "{{ product.url }}"
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- endif -%}
+  ];
+
+  /* ─────────────────────────────────────────────────────────────
+     3. CURRENCY SYMBOL (printed by Liquid)
+  ───────────────────────────────────────────────────────────── */
+  const SC_CURRENCY = "{{ currency_symbol }}";
+
+  /* ─────────────────────────────────────────────────────────────
+     4. CHARM BUILDER CLASS
+        Same logic as the prototype — arc placement, zoom, swap.
+        Extended: chain image swap, pricing total, Add to Cart.
+  ───────────────────────────────────────────────────────────── */
+  class CharmBuilder {
+    constructor() {
+      this.stage = new Konva.Stage({
+        container: 'bracelet_canvas',
+        width: 800,
+        height: 800,
+      });
+
+      this.curveLayer = new Konva.Layer();
+      this.mainLayer  = new Konva.Layer();
+      this.stage.add(this.curveLayer);
+      this.stage.add(this.mainLayer);
+
+      this.nodes         = [];
+      this.dropThreshold = 60;
+      this._draggingNode = null;
+      this._swapTarget   = null;
+      this._chainImgNode = null; // reference so we can swap it
+
+      // Arc config — bottom-center only
+      this.arcCenterDeg    = 90;
+      this.arcHalfSpanDeg  = 60;
+      this.followCurveRotation = false;
+
+      // Zoom config
+      this.minScale  = 0.5;
+      this.maxScale  = 3;
+      this.zoomStep  = 1.15;
+
+      this.renderCurve();
+      this.renderCharmButtons();
+      this.setupDragDrop();
+      this.setupZoom();
+
+      window.addEventListener('resize', () => this.redrawResponsive());
+    }
+
+    /* ── CHAIN IMAGE ──────────────────────────────────────────── */
+    getChainImageUrl() {
+      const type = document.getElementById('sc_product_type').value;
+      return SC_CHAIN_IMAGES[type] || null;
+    }
+
+    drawCurve() {
+      this.curveLayer.destroyChildren();
+      this._chainImgNode = null;
+
+      const imgUrl = this.getChainImageUrl();
+      if (!imgUrl) { this.curveLayer.draw(); return; }
+
+      Konva.Image.fromURL(imgUrl, (img) => {
+        img.setAttrs({
+          x: 0, y: 0,
+          width: 700, height: 700,
+          listening: false,
+        });
+        this.curveLayer.add(img);
+        this._chainImgNode = img;
+        this.curveLayer.draw();
+      });
+    }
+
+    renderCurve() { this.drawCurve(); }
+
+    /* ── MATH: ARC PLACEMENT ──────────────────────────────────── */
+    getPointAt(t) {
+      const centerX = 350, centerY = 350, radius = 295;
+      const startDeg = this.arcCenterDeg - this.arcHalfSpanDeg;
+      const endDeg   = this.arcCenterDeg + this.arcHalfSpanDeg;
+      const angle    = ((startDeg + t * (endDeg - startDeg)) * Math.PI) / 180;
+      return { x: centerX + radius * Math.cos(angle),
+               y: centerY + radius * Math.sin(angle) };
+    }
+
+    getAngleAt(t) {
+      if (!this.followCurveRotation) return 0;
+      const startDeg = this.arcCenterDeg - this.arcHalfSpanDeg;
+      const endDeg   = this.arcCenterDeg + this.arcHalfSpanDeg;
+      return startDeg + t * (endDeg - startDeg) + 90;
+    }
+
+    /* ── ADD CHARM ────────────────────────────────────────────── */
+    addCharm(obj, opts = {}) {
+      Konva.Image.fromURL(obj.image, (node) => {
+        this.mainLayer.add(node);
+        node.setAttrs({ width: 50, height: 50, draggable: true, offsetX: 25, offsetY: 25 });
+        node._meta = { id: obj.id, label: obj.label, price: obj.price,
+                       src: obj.image, variantId: obj.variantId };
+
+        node.on('dragstart', () => {
+          this._draggingNode = node;
+          node.moveToTop();
+          node.to({ scaleX: 1.05, scaleY: 1.05, duration: 0.05 });
+        });
+
+        node.on('dragmove', () => {
+          const nodeBox = node.getClientRect({ skipStroke: true, skipShadow: true });
+          let newTarget = null;
+          for (const other of this.nodes) {
+            if (other === node) continue;
+            const ob = other.getClientRect({ skipStroke: true, skipShadow: true });
+            if (nodeBox.x < ob.x + ob.width  && nodeBox.x + nodeBox.width  > ob.x &&
+                nodeBox.y < ob.y + ob.height && nodeBox.y + nodeBox.height > ob.y) {
+              newTarget = other; break;
+            }
+          }
+          if (newTarget !== this._swapTarget) {
+            if (this._swapTarget) this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+            if (newTarget)        newTarget.to({ scaleX: 1.15, scaleY: 1.15, duration: 0.12 });
+            this._swapTarget = newTarget;
+          }
+        });
+
+        node.on('dragend', () => {
+          if (this._swapTarget && this._swapTarget !== node) {
+            const i1 = this.nodes.indexOf(node);
+            const i2 = this.nodes.indexOf(this._swapTarget);
+            if (i1 !== -1 && i2 !== -1) { [this.nodes[i1], this.nodes[i2]] = [this.nodes[i2], this.nodes[i1]]; }
+            this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+            this._swapTarget = null;
+            node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+            this.realign(); this._draggingNode = null; return;
+          }
+          const nearestT = this._findNearestTForPoint({ x: node.x(), y: node.y() });
+          const newIndex = Math.round(nearestT * this.nodes.filter(n => n !== node).length);
+          const oldIndex = this.nodes.indexOf(node);
+          if (oldIndex !== -1) this.nodes.splice(oldIndex, 1);
+          this.nodes.splice(Math.max(newIndex, 0), 0, node);
+          node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+          this.realign(); this._draggingNode = null;
+          if (this._swapTarget) { this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 }); this._swapTarget = null; }
+        });
+
+        node.on('dblclick', () => {
+          const idx = this.nodes.indexOf(node);
+          if (idx !== -1) { this.nodes.splice(idx, 1); node.destroy(); this.updateRightPanel(); this.realign(); }
+        });
+
+        if (typeof opts.index === 'number') this.nodes.splice(opts.index, 0, node);
+        else this.nodes.push(node);
+
+        if (typeof opts.initialT === 'number') {
+          const pos = this.getPointAt(opts.initialT);
+          node.position({ x: pos.x, y: pos.y });
+          node.rotation(this.getAngleAt(opts.initialT));
+        }
+
+        this.updateRightPanel();
+        this.realign();
+      });
+    }
+
+    /* ── REALIGN CHARMS ON ARC ────────────────────────────────── */
+    realign() {
+      const count = this.nodes.length;
+      if (!count) { this.mainLayer.draw(); return; }
+      this.nodes.forEach((node, i) => {
+        const t   = count === 1 ? 0.5 : i / (count - 1);
+        const pos = this.getPointAt(t);
+        node.to({ x: pos.x, y: pos.y, rotation: this.getAngleAt(t), duration: 0.25, easing: Konva.Easings.EaseInOut });
+      });
+      this.mainLayer.draw();
+      this.updateRightPanel();
+    }
+
+    /* ── RIGHT PANEL: SELECTED LIST + TOTAL ──────────────────── */
+    updateRightPanel() {
+      const ul = document.getElementById('sc_selected_list');
+      ul.innerHTML = '';
+      let total = 0;
+
+      this.nodes.forEach((node, index) => {
+        const meta = node._meta || {};
+        const src  = (node.image() && node.image().src) ? node.image().src : meta.src || '';
+        total += meta.price || 0;
+
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <img src="${src}" width="30" style="margin-right:5px;border-radius:4px;">
+          <span style="flex:1">${meta.label || 'Charm'} #${index + 1}</span>
+          <span style="color:#888;font-size:12px;">${SC_CURRENCY}${(meta.price||0).toFixed(2)}</span>
+          <button onclick="window._SC_APP.removeByIndex(${index})"
+            style="margin-left:8px;background:none;border:none;cursor:pointer;color:#c00;font-size:16px;">×</button>
+        `;
+        ul.appendChild(li);
+      });
+
+      const totalEl = document.getElementById('sc_total');
+      if (totalEl) totalEl.textContent = this.nodes.length
+        ? `Total: ${SC_CURRENCY}${total.toFixed(2)}`
+        : '';
+    }
+
+    removeByIndex(i) {
+      const node = this.nodes[i];
+      if (!node) return;
+      this.nodes.splice(i, 1);
+      node.destroy();
+      this.updateRightPanel();
+      this.realign();
+    }
+
+    /* ── CHARM BUTTONS (reads from server-rendered <li>s) ─────── */
+    renderCharmButtons() {
+      // The <ul> is already server-rendered by Liquid.
+      // We just wire up the event listeners here.
+      const ul = document.getElementById('sc_left_list');
+      ul.querySelectorAll('li.left-item').forEach(li => {
+        let charm;
+        try { charm = JSON.parse(li.dataset.charm); } catch { return; }
+
+        li.addEventListener('dragstart', ev => {
+          try { ev.dataTransfer.setData('application/json', JSON.stringify(charm)); }
+          catch { ev.dataTransfer.setData('text/plain', JSON.stringify(charm)); }
+          const img = new Image(); img.src = charm.image;
+          ev.dataTransfer.setDragImage(img, 20, 20);
+        });
+
+        li.addEventListener('click', () => this.addCharm(charm));
+      });
+    }
+
+    /* ── HELPERS ──────────────────────────────────────────────── */
+    _findNearestTForPoint(point) {
+      let bestT = 0, bestD = Infinity;
+      for (let i = 0; i <= 200; i++) {
+        const t = i / 200, p = this.getPointAt(t);
+        const d = (p.x - point.x) ** 2 + (p.y - point.y) ** 2;
+        if (d < bestD) { bestD = d; bestT = t; }
+      }
+      return bestT;
+    }
+
+    _distanceToCurve(point) {
+      const p = this.getPointAt(this._findNearestTForPoint(point));
+      return Math.hypot(p.x - point.x, p.y - point.y);
+    }
+
+    _toStageCoords(cx, cy) {
+      const rect  = this.stage.container().getBoundingClientRect();
+      const scale = this.stage.scaleX();
+      const pos   = this.stage.position();
+      return { x: (cx - rect.left - pos.x) / scale, y: (cy - rect.top - pos.y) / scale };
+    }
+
+    /* ── DRAG-AND-DROP FROM LEFT PANEL ───────────────────────── */
+    setupDragDrop() {
+      const container = document.getElementById('bracelet_canvas');
+      container.addEventListener('dragover', ev => ev.preventDefault());
+      container.addEventListener('drop', ev => {
+        ev.preventDefault();
+        let charm;
+        try { charm = JSON.parse(ev.dataTransfer.getData('application/json') || ev.dataTransfer.getData('text/plain')); }
+        catch { return; }
+        if (!charm) return;
+
+        const { x, y } = this._toStageCoords(ev.clientX, ev.clientY);
+        if (this._distanceToCurve({ x, y }) > this.dropThreshold) return;
+
+        const bestT      = this._findNearestTForPoint({ x, y });
+        const insertIndex = Math.round(bestT * this.nodes.length);
+        this.addCharm(charm, { index: insertIndex, initialT: bestT });
+      });
+    }
+
+    /* ── ZOOM ─────────────────────────────────────────────────── */
+    setupZoom() {
+      this.stage.on('wheel', e => {
+        e.evt.preventDefault();
+        const oldScale = this.stage.scaleX();
+        const pointer  = this.stage.getPointerPosition();
+        if (!pointer) return;
+        const focal = { x: (pointer.x - this.stage.x()) / oldScale,
+                        y: (pointer.y - this.stage.y()) / oldScale };
+        const newScale = this._clampScale(e.evt.deltaY > 0 ? oldScale / this.zoomStep : oldScale * this.zoomStep);
+        this.stage.scale({ x: newScale, y: newScale });
+        this.stage.position({ x: pointer.x - focal.x * newScale, y: pointer.y - focal.y * newScale });
+        this.stage.batchDraw();
+        this._updateZoomLabel(newScale);
+      });
+
+      document.getElementById('sc_zoom_in').addEventListener('click', () => this.zoomBy(this.zoomStep));
+      document.getElementById('sc_zoom_out').addEventListener('click', () => this.zoomBy(1 / this.zoomStep));
+      document.getElementById('sc_zoom_reset').addEventListener('click', () => this.resetZoom());
+
+      this.stage.draggable(true);
+    }
+
+    _clampScale(s) { return Math.min(Math.max(s, this.minScale), this.maxScale); }
+    _updateZoomLabel(s) {
+      const el = document.getElementById('sc_zoom_label');
+      if (el) el.textContent = `${Math.round(s * 100)}%`;
+    }
+
+    zoomBy(factor) {
+      const old = this.stage.scaleX();
+      const cx  = this.stage.width() / 2, cy = this.stage.height() / 2;
+      const fp  = { x: (cx - this.stage.x()) / old, y: (cy - this.stage.y()) / old };
+      const ns  = this._clampScale(old * factor);
+      this.stage.scale({ x: ns, y: ns });
+      this.stage.position({ x: cx - fp.x * ns, y: cy - fp.y * ns });
+      this.stage.batchDraw(); this._updateZoomLabel(ns);
+    }
+
+    resetZoom() {
+      this.stage.scale({ x: 1, y: 1 });
+      this.stage.position({ x: 0, y: 0 });
+      this.stage.batchDraw(); this._updateZoomLabel(1);
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────── */
+    redrawResponsive() {
+      const w = Math.max(600, document.getElementById('sc_canvas_wrapper').getBoundingClientRect().width);
+      this.stage.width(w);
+      this.renderCurve();
+      this.realign();
+    }
+
+    /* ── ADD TO CART ──────────────────────────────────────────── */
+    async addToCart() {
+      if (!this.nodes.length) return;
+
+      const items = this.nodes.map(node => ({
+        id: node._meta.variantId,
+        quantity: 1,
+        properties: { '_customisation': 'bespoke-visualiser' }
+      }));
+
+      const statusEl = document.getElementById('sc_cart_status');
+      if (statusEl) statusEl.textContent = 'Adding…';
+
+      try {
+        const res = await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items })
+        });
+        if (!res.ok) throw new Error('Cart error');
+        if (statusEl) statusEl.textContent = '✓ Added to cart!';
+        setTimeout(() => { if (statusEl) statusEl.textContent = ''; }, 3000);
+      } catch (err) {
+        console.error(err);
+        if (statusEl) statusEl.textContent = 'Error — please try again.';
+      }
+    }
+  }
+
+  /* Download Image*/
+
+  node.on('dragend', () => {
+          if (this._swapTarget && this._swapTarget !== node) {
+            const i1 = this.nodes.indexOf(node);
+            const i2 = this.nodes.indexOf(this._swapTarget);
+            if (i1 !== -1 && i2 !== -1) { [this.nodes[i1], this.nodes[i2]] = [this.nodes[i2], this.nodes[i1]]; }
+            this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+            this._swapTarget = null;
+            node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+            this.realign(); this._draggingNode = null; return;
+          }
+          const nearestT = this._findNearestTForPoint({ x: node.x(), y: node.y() });
+          const newIndex = Math.round(nearestT * this.nodes.filter(n => n !== node).length);
+          const oldIndex = this.nodes.indexOf(node);
+          if (oldIndex !== -1) this.nodes.splice(oldIndex, 1);
+          this.nodes.splice(Math.max(newIndex, 0), 0, node);
+          node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+          this.realign(); this._draggingNode = null;
+          if (this._swapTarget) { this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 }); this._swapTarget = null; }
+        });
+        
+  /* ─────────────────────────────────────────────────────────────
+     5. BOOT
+  ───────────────────────────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    const APP = new CharmBuilder();
+    window._SC_APP = APP; // expose for inline onclick handlers
+
+    document.getElementById('sc_product_type').addEventListener('change', () => {
+      APP.renderCurve();
+      APP.realign();
+    });
+
+    const cartBtn = document.getElementById('sc_add_to_cart');
+    if (cartBtn) cartBtn.addEventListener('click', () => APP.addToCart());
+
+    setTimeout(() => APP.redrawResponsive(), 50);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Jewellery Visualiser",
+  "tag": "section",
+  "class": "jewellery-visualiser-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Build your jewellery"
+    },
+    {
+      "type": "text",
+      "id": "charms_heading",
+      "label": "Charms Panel Heading",
+      "default": "Charms"
+    },
+    {
+      "type": "text",
+      "id": "summary_heading",
+      "label": "Summary Panel Heading",
+      "default": "Selected Charms"
+    },
+    {
+      "type": "header",
+      "content": "Charms Collection"
+    },
+    {
+      "type": "collection",
+      "id": "charms_collection",
+      "label": "Charms Collection",
+      "info": "Every product in this collection will appear as a draggable charm. Tag products with 'charm' to keep things organised."
+    },
+    {
+      "type": "header",
+      "content": "Chain Options"
+    },
+    {
+      "type": "text",
+      "id": "chain_lengths",
+      "label": "Available Chain Lengths",
+      "default": "35cm, 40cm, 45cm",
+      "info": "Comma-separated list, e.g. 35cm, 40cm, 45cm, 50cm"
+    },
+    {
+      "type": "header",
+      "content": "Pricing & Currency"
+    },
+    {
+      "type": "text",
+      "id": "currency_symbol",
+      "label": "Currency Symbol",
+      "default": "£",
+      "info": "Shown next to charm prices. Defaults to your shop currency code if left blank."
+    },
+    {
+      "type": "header",
+      "content": "Cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to Cart button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cart_button_label",
+      "label": "Add to Cart Button Label",
+      "default": "Add to Cart"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_type",
+      "name": "Product Type",
+      "settings": [
+        {
+          "type": "text",
+          "id": "type_value",
+          "label": "Value (used in code)",
+          "default": "bracelet",
+          "info": "Use lowercase, no spaces: necklace, bracelet, anklet"
+        },
+        {
+          "type": "text",
+          "id": "type_label",
+          "label": "Display Label",
+          "default": "Bracelet"
+        },
+        {
+          "type": "image_picker",
+          "id": "chain_image",
+          "label": "Chain Image for this Type",
+          "info": "Upload the chain/necklace background image. Recommended: 700×700px PNG with transparent background."
+        },
+        {
+          "type": "checkbox",
+          "id": "selected_by_default",
+          "label": "Selected by default?",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Jewellery Visualiser",
+      "blocks": [
+        {
+          "type": "product_type",
+          "settings": {
+            "type_value": "necklace",
+            "type_label": "Necklace",
+            "selected_by_default": false
+          }
+        },
+        {
+          "type": "product_type",
+          "settings": {
+            "type_value": "bracelet",
+            "type_label": "Bracelet",
+            "selected_by_default": true
+          }
+        },
+        {
+          "type": "product_type",
+          "settings": {
+            "type_value": "anklet",
+            "type_label": "Anklet",
+            "selected_by_default": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

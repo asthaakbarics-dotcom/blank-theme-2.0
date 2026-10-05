@@ -1,1 +1,176 @@
-[{"name":"Favicon","settings":[{"type":"header","content":"Favicon"},{"type":"image_picker","id":"favicon","label":"Favicon-Image"}]}]
+[
+  {
+    "name": "Favicon and Theme color",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon Image",
+        "info": "Will be scaled down to 32 x 32px"
+      },
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "default": "scheme_1",
+        "label": "Color scheme"
+      },
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background Color",
+            "default": "#FFFFFF"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background Gradient",
+            "info": "Color schemes can be applied to sections throughout your online store."
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text color",
+            "default": "#121212"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Button Background",
+            "default": "#121212"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Button",
+            "default": "#FFFFFF"
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_label",
+            "label": "Secondary Button-2",
+            "default": "#121212"
+          },
+          {
+            "type": "color",
+            "id": "shadow",
+            "label": "Shadow Color",
+            "default": "#121212"
+          },
+        ],
+        "role": {
+          "text": "text",
+          "background": {
+            "solid": "background",
+            "gradient": "background_gradient"
+          },
+          "links": "secondary_button_label",
+          "icons": "text",
+          "primary_button": "button",
+          "on_primary_button": "button_label",
+          "primary_button_border": "button",
+          "secondary_button": "background",
+          "on_secondary_button": "secondary_button_label",
+          "secondary_button_border": "secondary_button_label"
+        },
+        }
+    ]
+  },
+  {
+    "name": "Social Icons",
+    "settings": [
+      {
+        "type": "text",
+        "id": "linkedin_title",
+        "label": "LinkedIn Username"
+      },
+      {
+        "type": "text",
+        "id": "linkedin",
+        "label": "LinkedIn",
+        "info": "https://linkedin.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "instagram_title",
+        "label": "Instagram Username"
+      },
+      {
+        "type": "text",
+        "id": "instagram",
+        "label": "Instagram",
+        "info": "https://instagram.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "youtube_title",
+        "label": "Youtube Username"
+      },
+      {
+        "type": "text",
+        "id": "youtube",
+        "label": "Youtube",
+        "info": "https://youtube.com/shopify"
+      },
+      {
+        "type": "html",
+        "id": "instagram_logo",
+        "label": "Instagram Icon"
+      },
+      {
+        "type": "html",
+        "id": "facebook_logo",
+        "label": "Facebook Icon"
+      },
+      {
+        "type": "html",
+        "id": "pinterest_logo",
+        "label": "Pinterest Icon"
+      }
+    ]
+  },
+  {
+    "name": "Free Shipping",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Enter minimum amount for free shipping eligibility"
+      }
+    ]
+  },
+  {
+    "name": "Free Gift",
+    "settings": [
+      {
+        "type": "number",
+        "id": "Free_gift_threshold",
+        "label": "Enter minimum amount for free gift eligibility"
+      }
+    ]
+  },
+  {
+    "name": "Gift Card",
+    "settings": [
+    {
+      "type": "text",
+      "id": "gift_card_title",
+      "label": "Title"
+    }
+    ],
+  },
+   {
+    "name": "CartDrawer-Recommendation",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "recommendations",
+        "label": "Similar Products",
+        "default":true
+      }
+    ],
+  }
+]

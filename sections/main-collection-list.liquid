@@ -1,0 +1,29 @@
+<div class="container collection">
+  <h1>{{ page_title }}</h1>
+  <ul class="collection-ul">
+    {%- for collection in collections -%}
+      <li class="collection-list">
+        {%- if collection.image -%}
+          {%- assign collection_image = collection.image -%}
+        {%- elsif collection.products.first and collection.products.first.images != empty -%}
+          {%- assign collection_image = collection.products.first.featured_image -%}
+        {%- else -%}
+          {%- assign collection_image = blank -%}
+        {%- endif -%}
+        <a href="{{ collection.url }}"><img src="{{ collection_image | image_url }}" alt="{{ collection.title }}"></a>
+        <a href="{{ collection.url }}" class="btn-bg-border" style="display:flex;">
+          <h4>Visit {{ collection.title }}</h4>{% if collection.metafields.custom.password != blank %}{% render 'icon-list', icon_type:'password' %}{% endif %}
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+<p style="display:flex;"> {% render 'icon-list', icon_type:'password' %}&nbsp;- Password Protected Collection.</p>
+</div>
+
+{% schema %}
+ {
+   "name": "Main Collection List",
+   "class" : "main-collection-list-template" ,
+   "settings": []
+ }
+{% endschema %}

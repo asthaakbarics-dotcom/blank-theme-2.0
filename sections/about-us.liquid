@@ -1,0 +1,63 @@
+<section class="about-us-wrapper content-image-wrapper">
+  <div class="container">
+    <div class="cm-cms-content">
+      <div class="cm-cms-left">
+        {% if section.settings.mobile-image != blank %}
+        <div class="cm-sm-img desh-hide">
+          <img src="{{ section.settings.mobile-image | image_url }}" alt="About image">
+        </div>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <div class="cms-title">
+            <h1>{{ section.settings.heading }}</h1>
+          </div>
+        {% endif %}
+        {% if section.settings.about-content != blank %}
+          <div class="cm-cms-des">
+            {{ section.settings.about-content }}
+          </div>
+        {% endif %}
+      </div>
+      {% if section.settings.products-image != blank %}
+        <div class="cm-cms-right">
+          {% for product in section.settings.products-image %}
+            <div class="cm-cms-images mob-hide">
+              <img src="{{ product.featured_image | image_url }}" alt="About image">
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+"name": "About Us",
+"class": "section-about",
+"settings": [
+  {
+    "type": "text",
+    "id": "heading",
+    "label": "Title"
+  },
+  {
+    "type": "richtext",
+    "id": "about-content",
+    "label": "Content"
+  },
+  {
+    "type": "product_list",
+    "id": "products-image",
+    "label": "Select products here"
+  },
+  {
+    "type": "image_picker",
+    "id": "mobile-image",
+    "label": "Select Mobile Image"
+  }
+],
+"presets": [{
+  "name": "About Us"
+}],
+}
+{% endschema %}

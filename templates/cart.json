@@ -1,1 +1,60 @@
-{"sections":{"main":{"type":"main-cart","settings":{}}},"order":["main"]}
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {}
+    },
+    "product_recommendation_DYzJ9E": {
+      "type": "product-recommendation",
+      "settings": {
+        "title": "You May also like",
+        "button": "Shop Now"
+      }
+    },
+    "17866925000b372a4f": {
+      "type": "apps",
+      "blocks": {
+        "aiod_all_in_1_discount_free_gift_topbar_miiBaw": {
+          "type": "shopify://apps/aiod-all-in-1-discount/blocks/free-gift-topbar/9537caf0-36d5-4981-a648-8961a8e85652",
+          "settings": {}
+        },
+        "shipping_delivery_shipzip_cs_shipping_calculator_7xFhHn": {
+          "type": "shopify://apps/shipping-delivery-shipzip/blocks/cs-shipping-calculator/1a3d1068-6186-4cb9-936d-3cbb65a9de24",
+          "settings": {
+            "ship_title": "Check Delivery:",
+            "ship_placeholder": "Postcode",
+            "ship_btn": "Check",
+            "ship_err": "Sorry! Shipping not available for this location.",
+            "ship_err_req": "Please enter a valid zipcode",
+            "country_code": "",
+            "state": ""
+          }
+        },
+        "shipping_delivery_shipzip_cs_shipping_delivery_date_VPciGN": {
+          "type": "shopify://apps/shipping-delivery-shipzip/blocks/cs-shipping-delivery-date/1a3d1068-6186-4cb9-936d-3cbb65a9de24",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "aiod_all_in_1_discount_free_gift_topbar_miiBaw",
+        "shipping_delivery_shipzip_cs_shipping_calculator_7xFhHn",
+        "shipping_delivery_shipzip_cs_shipping_delivery_date_VPciGN"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "product_recommendation_DYzJ9E",
+    "17866925000b372a4f"
+  ]
+}

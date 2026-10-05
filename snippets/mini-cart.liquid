@@ -1,0 +1,167 @@
+{% if cart.item_count > 0 %}
+  {% capture group_options %}
+    {% assign has_subscription_item = false %}
+    
+    {% for item in cart.items %}
+      {% assign product = item.product %}
+      {% assign variant = item.variant %}
+      
+      {% if item.properties.selling_plan != blank %}
+        {% assign has_subscription_item = true %}
+        {% assign group_ids = variant.selling_plan_allocations | map: 'selling_plan_group_id' | uniq %}
+        
+        {% for group_id in group_ids %}
+          {% assign group = product.selling_plan_groups | where: 'id', group_id | first %}
+          {% assign allocations = variant.selling_plan_allocations | where: 'selling_plan_group_id', group_id %}
+          
+          {% for allocation in allocations %}
+            {% assign allocation_price = allocation.price | money_without_currency %}
+            {% assign allocation_compareprice = allocation.compare_at_price | money_without_currency %}
+            <option 
+              value="{{ allocation.selling_plan.id }}"
+              data-selling-plan-group-id="{{ section.id }}_{{ group_id }}_{{ variant.id }}"
+              data-variant-price="{{ allocation_price }}"
+              data-variant-compare-at-price="{{ allocation_compareprice }}"
+              data-selling-plan-name="{{ allocation.selling_plan.name }}">
+              {{ allocation.selling_plan.name }}
+            </option>
+          {% endfor %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  {% endcapture %}
+
+  <div class="mini-cart">
+    <div class="mini-cart-header">
+      <h5>
+        CART: <span>{{ cart.item_count }}</span>
+      </h5>
+      <a href="#" class="close-cart">
+        {% render 'icon-list', icon_type: 'close-icon' %}
+      </a>
+    </div>
+
+    <!-- Free Shipping -->
+    {% assign free_shipping_threshold = settings.free_shipping_threshold %}
+    {% assign current_cart_total = cart.total_price | divided_by: 100.0 %}
+    <div id="free-shipping-bar" class="free-shipping-bar" data-free-shipping-threshold="{{ free_shipping_threshold }}">
+      <div
+        class="free-shipping-bar-fill"
+        style="width: {% if current_cart_total < free_shipping_threshold %}{{ current_cart_total | divided_by: free_shipping_threshold | times: 100 }}{% else %}100{% endif %}%"
+      ></div>
+      <p class="free-shipping-message"></p>
+    </div>
+
+    <div class="mini-cart-inner">
+      <div class="mini-cart-body">
+        <ul>
+          {% for item in cart.items %}
+            <li>
+              <div class="mini-cart-item">
+                <div class="m-cart-pr-details">
+                  {%- if item.product.tags contains 'preorder' -%}
+                    <span class="badge badge-warning sh4">Pre-Order Item</span>
+                  {%- endif -%}
+                  <h3>{{ item.title }}</h3>
+                  {% if item.properties and item.properties.selling_plan != blank %}
+                    <h4 class="selling-plan">{{ item.properties.selling_plan }}</h4>
+                  {% endif %}
+                  <script type="application/json" data-selected-variant>{{ item.product.selected_or_first_available_variant | json }}</script>
+                  {% if item.gift_card %}
+                    <h5>Your Free Gift Card worth Rs. {{ item.line_price | money_without_currency }}</h5>
+                  {% else %}
+                    <h5>{{ item.line_price | money_with_currency }} <del style=" color:#666;"> {{ item.product.compare_at_price | money_with_currency }}</del></h5>
+                  {% endif %}
+                  <h5>
+                    QTY: <span>{{ item.quantity }}</span>
+                  </h5>
+                  <div class="qty-box">
+                    <span class="qty minus">-</span>
+                    <input
+                      type="number"
+                      size="1"
+                      min="1"
+                      readonly=""
+                      value="{{ item.quantity }}"
+                      name="updates[]"
+                      class="qty-btn"
+                      id="{{ item.variant_id }}"
+                      data-key="{{ item.key }}"
+                      data-bundle-id="{{ item.properties._bundle_id }}"
+                    >
+                    <span class="qty plus">+</span>
+                  </div>
+                  <div class="remove-cart-item">
+                    <a class="remove_item" title="Remove item" data-id="{{ item.variant_id }}" data-bundle-id="{{ item.properties._bundle_id }}">
+                      {{- 'cart.general.remove' | t -}}
+                    </a>
+                  </div>
+                  <div class="edit-cart-item">
+                    <button class="btn-bg-border" id="cart-edit" type="button" data-id="{{ item.variant.id }}" data-handle="{{ item.variant.product.handle }}">Edit</button>
+                    {% render 'cart-edit-item', product: item.product %}
+                  </div>
+                </div>
+                <div class="m-cart-pr-image">
+                  <a href="{{ item.url }}">
+                    <img
+                      src="{{ item.image | image_url }}"
+                      alt="Product Image"
+                      width="100%"
+                      height="auto"
+                    >
+                  </a>
+                </div>
+              </div>
+            </li>
+            <hr>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Display Subscription Options Only If Any Subscription Item Is Found -->
+      {% if has_subscription_item %}
+        <div class="subscription-options">
+          <h3>Autoship this order and SAVE 10%<br> Select Frequency:</h3>
+          <select class="subscription-options selected" name="product-selling-options">
+            {% if group_options != blank %}
+              {% for options in group_options %}
+                {% if forloop.first %}
+                  {{ forloop.first }}
+                  {{ options }}
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <option value="">No Subscription Options Available</option>
+            {% endif %}
+          </select>
+        </div>
+      {% else %}
+        <p>No subscription items in your cart</p>
+      {% endif %}
+
+      <!-- RECOMMENDATIONS -->
+      <div id="cart-recommendations"></div>
+
+      <div class="mini-cart-footer">
+        <div class="cart-total">
+          <div class="total-wrapper">
+            <h5>{{ 'cart.label.total' | t }}</h5>
+            <h5>
+              <ins>{{ cart.original_total_price | money_without_trailing_zeros }}</ins>
+            </h5>
+          </div>
+          <div class="total-wrapper">
+            <h5>EXPRESS SHIPPING:</h5>
+            <h5><b>Calculated at check out</b></h5>
+          </div>
+        </div>
+        <div class="checkout-btn new-checkout">
+          <a href="/checkout" class="btn-bg-border">
+            <span>{{ 'cart.general.checkout' | t }}</span>
+            {% render 'icon-list', icon_type: 'checkout' %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,444 @@
+{% if section.settings.before_image != blank and section.settings.after_image != blank or request.design_mode %}
+  {%- capture side_image_sizes -%}
+    (min-width: 990px) {{ section.settings.content_width | divided_by: 2 }}px, 45vw
+  {%- endcapture -%}
+  {%- capture slider_image_sizes -%}
+    (min-width: 990px) {{ section.settings.content_width }}px, 100vw
+  {%- endcapture -%}
+  <section
+    id="BeforeAfter-{{ section.id }}"
+    class="before-after section-{{ section.id }}"
+    {% if section.settings.heading != blank %}
+      aria-labelledby="BeforeAfterHeading-{{ section.id }}"
+    {% else %}
+      aria-label="Before and after product comparison"
+    {% endif %}
+    style="
+      --before-after-background: {{ section.settings.background_color }};
+      --before-after-text: {{ section.settings.text_color }};
+      --before-after-image-background: {{ section.settings.image_background_color }};
+      --before-after-label-background: {{ section.settings.label_background_color }};
+      --before-after-label-text: {{ section.settings.label_text_color }};
+      --before-after-divider: {{ section.settings.divider_color }};
+      --before-after-content-width: {{ section.settings.content_width }}px;
+      --before-after-image-ratio: {{ section.settings.image_ratio }};
+      --before-after-image-fit: {{ section.settings.image_fit }};
+    "
+  >
+    <div class="before-after__inner">
+      {% if section.settings.heading != blank %}
+        <h2 id="BeforeAfterHeading-{{ section.id }}" class="before-after__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+      {% if section.settings.mode == 'side_by_side' %}
+        <div class="before-after__pair before-after__pair--side-by-side">
+          <figure class="before-after__figure">
+            <div class="before-after__image">
+              {% if section.settings.before_image != blank %}
+                {{
+                  section.settings.before_image
+                  | image_url: width: 1600
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '400, 600, 800, 1200, 1600',
+                    sizes: side_image_sizes,
+                    alt: section.settings.before_image.alt
+                }}
+              {% else %}
+                {{ 'image' | placeholder_svg_tag: 'before-after__placeholder' }}
+              {% endif %}
+            </div>
+            <figcaption class="before-after__label">{{ section.settings.before_label | escape }}</figcaption>
+          </figure>
+
+          <figure class="before-after__figure">
+            <div class="before-after__image">
+              {% if section.settings.after_image != blank %}
+                {{
+                  section.settings.after_image
+                  | image_url: width: 1600
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '400, 600, 800, 1200, 1600',
+                    sizes: side_image_sizes,
+                    alt: section.settings.after_image.alt
+                }}
+              {% else %}
+                {{ 'image' | placeholder_svg_tag: 'before-after__placeholder' }}
+              {% endif %}
+            </div>
+            <figcaption class="before-after__label">{{ section.settings.after_label | escape }}</figcaption>
+          </figure>
+        </div>
+      {% else %}
+        <div class="before-after__slider" data-before-after-slider>
+          <div class="before-after__image before-after__image--after">
+            {% if section.settings.after_image != blank %}
+              {{
+                section.settings.after_image
+                | image_url: width: 2000
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 600, 800, 1200, 1600, 2000',
+                  sizes: slider_image_sizes,
+                  alt: section.settings.after_image.alt
+              }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'before-after__placeholder' }}
+            {% endif %}
+          </div>
+          <div class="before-after__image before-after__image--before">
+            {% if section.settings.before_image != blank %}
+              {{
+                section.settings.before_image
+                | image_url: width: 2000
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '400, 600, 800, 1200, 1600, 2000',
+                  sizes: slider_image_sizes,
+                  alt: section.settings.before_image.alt
+              }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'before-after__placeholder' }}
+            {% endif %}
+          </div>
+          <span class="before-after__label before-after__label--before">
+            {{ section.settings.before_label | escape }}
+          </span>
+          <span class="before-after__label before-after__label--after">
+            {{ section.settings.after_label | escape }}
+          </span>
+          <span class="before-after__divider" aria-hidden="true"></span>
+          <input
+            class="before-after__range"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="{{ section.settings.before_label | escape }} and {{ section.settings.after_label | escape }} image comparison"
+          >
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% style %}
+    #BeforeAfter-{{ section.id }} {
+      padding: 40px 20px;
+      background: var(--before-after-background);
+      color: var(--before-after-text);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__inner {
+      max-width: var(--before-after-content-width);
+      margin: 0 auto;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__heading {
+      margin: 0 0 24px;
+      text-align: center;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__pair {
+      display: grid;
+      gap: 16px;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__pair--side-by-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__figure {
+      margin: 0;
+      min-width: 0;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__image {
+      aspect-ratio: var(--before-after-image-ratio);
+      overflow: hidden;
+      background: var(--before-after-image-background);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__image img,
+    #BeforeAfter-{{ section.id }} .before-after__placeholder {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: var(--before-after-image-fit);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__label {
+      display: inline-block;
+      padding: 8px 12px;
+      background: var(--before-after-label-background);
+      color: var(--before-after-label-text);
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__figure > .before-after__label {
+      margin-top: 8px;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__slider {
+      --comparison-position: 50%;
+      position: relative;
+      aspect-ratio: var(--before-after-image-ratio);
+      overflow: hidden;
+      background: var(--before-after-image-background);
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__slider .before-after__image {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__image--before {
+      clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__slider > .before-after__label {
+      position: absolute;
+      top: 12px;
+      z-index: 2;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__label--before {
+      left: 12px;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__label--after {
+      right: 12px;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__divider {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      bottom: 0;
+      left: var(--comparison-position);
+      width: 2px;
+      background: var(--before-after-divider);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__divider::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--before-after-divider);
+      border-radius: 50%;
+      background: var(--before-after-label-background);
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__range {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    #BeforeAfter-{{ section.id }} .before-after__slider:focus-within {
+      outline: 3px solid var(--before-after-text);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      #BeforeAfter-{{ section.id }} {
+        padding: 28px 16px;
+      }
+
+      #BeforeAfter-{{ section.id }} .before-after__pair--side-by-side {
+        gap: 10px;
+      }
+    }
+  {% endstyle %}
+
+  {% if section.settings.mode == 'slider' %}
+    <script>
+      (() => {
+        const section = document.getElementById('BeforeAfter-{{ section.id }}');
+        if (!section || section.dataset.sliderReady) return;
+
+        section.dataset.sliderReady = 'true';
+        section.querySelectorAll('.before-after__range').forEach((range) => {
+          range.addEventListener('input', () => {
+            range.closest('[data-before-after-slider]').style.setProperty(
+              '--comparison-position',
+              `${range.value}%`
+            );
+          });
+        });
+      })();
+    </script>
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Before & After",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Before & After"
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Comparison layout",
+      "options": [
+        {
+          "value": "slider",
+          "label": "Draggable slider"
+        },
+        {
+          "value": "side_by_side",
+          "label": "Side by side"
+        }
+      ],
+      "default": "slider"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "Before image"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "Before label",
+      "default": "Before"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "After image"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "After label",
+      "default": "After"
+    },
+    {
+      "type": "header",
+      "content": "Size and image display"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Maximum content width",
+      "min": 400,
+      "max": 1600,
+      "step": 100,
+      "unit": "px",
+      "default": 1000
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "3 / 2",
+          "label": "Landscape (3:2)"
+        },
+        {
+          "value": "16 / 9",
+          "label": "Wide (16:9)"
+        }
+      ],
+      "default": "4 / 3"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill image area (crop)"
+        },
+        {
+          "value": "contain",
+          "label": "Fit entire image"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading and text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "image_background_color",
+      "label": "Image background",
+      "default": "#F3F3F3"
+    },
+    {
+      "type": "color",
+      "id": "label_background_color",
+      "label": "Label background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "label_text_color",
+      "label": "Label text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Slider divider",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before & After"
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  }
+}
+{% endschema %}

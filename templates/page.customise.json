@@ -1,0 +1,48 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {}
+    },
+    "bespoke-visualiser": {
+      "type": "bespoke-visualiser",
+      "blocks": {
+        "product_type_CPNr4d": {
+          "type": "product_type",
+          "settings": {
+            "type_value": "necklace",
+            "type_label": "Necklace",
+            "chain_image": "shopify://shop_images/necklace_chain.webp",
+            "selected_by_default": false
+          }
+        }
+      },
+      "block_order": [
+        "product_type_CPNr4d"
+      ],
+      "settings": {
+        "heading": "Build your jewellery",
+        "charms_heading": "Charms",
+        "summary_heading": "Selected Charms",
+        "charms_collection": "charms",
+        "chain_lengths": "35cm, 40cm, 45cm",
+        "currency_symbol": "$",
+        "show_add_to_cart": true,
+        "cart_button_label": "Add to Cart"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "bespoke-visualiser"
+  ]
+}

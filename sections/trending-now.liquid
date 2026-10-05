@@ -1,0 +1,62 @@
+<section class="trending-now" id="{{ section.id }}" style="background:{{ settings.color_scheme.settings.background_gradient}}">
+  <div class="container">
+    <div class="trending-inner">
+      <div class="trending-title">
+        {% if section.settings.section_name != blank %}
+          <h2 style="color: {{ settings.color_scheme.settings.text }}">{{ section.settings.section_name }}</h2>
+        {% endif %}
+      </div>
+    </div>
+  {% if section.settings.product_list != blank %}
+    <div class="trending-slider">
+      {% for product in section.settings.product_list %}
+        <div class="tr-slide-item">
+          <div class="slider-product-card">
+            <div class="sl-product-image">
+              <a href="{{ product.url }}">
+                <img src="{{ product.featured_image | image_url}}" alt="Trending">
+                {% if product.featured_image == blank %}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {% endif %}
+              </a>
+            </div>
+            <div class="sl-product-details">
+              <h3>{{ product.title }}</h3>
+              <div class="sh1 price">
+                {{ product.price | money_without_trailing_zeros }}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Trending now",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_name",
+      "label": "Section Name"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Trending Products",
+      "limit": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trending Now",
+      "settings": {
+        "section_name": "",
+        "product_list": []
+      }
+    }
+  ]
+}
+{% endschema %}

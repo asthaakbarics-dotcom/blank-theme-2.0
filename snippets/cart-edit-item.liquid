@@ -1,0 +1,73 @@
+<div id="quick-view-{{ product.id }}" class="quick-view-modal" data-target="#quick-view-{{ product.id }}">
+  <div class="quick-view-content">
+    <span id="quick-view-close" class="close-btn" data-target="#quick-view-{{ product.id }}"
+      >&times;</span>
+    <div id="quick-view-product-details">
+      <div
+        class="product-card col-product"
+        data-product-handle="{{ product.handle | handle }}"
+        data-id="{{ section.id | join: product.id | handle}}"
+      >
+        <div class="product-image" id="quick-view-product-image">
+         <a href="{{ product.url }}"> 
+          <img
+            src="{{ product.featured_image| image_url}}"
+            alt="product-image"
+          ></a>
+        </div>
+        <div class="product-content">
+          <div class="product-details">
+            <h2 class="product-name" id="quick-view-product-name">
+              {{ product.title }}- {{ product.selected_or_first_available_variant.title }}
+            </h2>
+            <div class="price promo-price" id="quick-view-product-price">
+              <div class="sh1 desk">
+                {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+              </div>
+              <div class="mob">
+                <div class="sh1">
+                  {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+                </div>
+              </div>
+            </div>
+            {% if product.available %}
+              {% if product.variants.size > 1 %}
+                {% assign variant_id = product.selected_or_first_available_variant.id %}
+                {% assign unique_id = variant_id | append: section.id | handle %}
+                {% if product.available and product.variants.size > 1 %}
+                  {% for option in product.options_with_values %}
+                    <div
+                      id="quick-view-product-variants"
+                      data-option-name="{{ option.name }}"
+                      data-option-position="{{ forloop.index }}"
+                    >
+                      {% render 'swatch', option: option, unique_id: unique_id %}
+                    </div>
+                  {% endfor %}
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+          <div class="cm-add-bag quick-view">
+            {% form 'product', product , class: 'quick-view-form'%}
+              <input
+                class="quick-view-variant-id"
+                type="hidden"
+                name="id"
+                value="{{ product.selected_or_first_available_variant.id }}"
+              >
+              <button
+                type="submit"
+                name="add"
+                class="product-add-to-cart btn-bg-border {% if product.selected_or_first_available_variant.available == false %} disabled{% endif %}"
+              >
+                <span>Update Item</span>
+                {% render 'icon-list', icon_type: 'cart-arrow' %}
+              </button>
+            {% endform %}
+          </div>
+      </div>
+    </div>
+  </div>
+</div>

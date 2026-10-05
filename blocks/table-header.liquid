@@ -1,0 +1,23 @@
+<thead>
+  <tr {{ block.shopify_attributes }}>
+    {% content_for 'blocks' %}
+  </tr>
+</thead>
+
+{% schema %}
+  {
+    "name": "Table Header",
+    "settings": [],
+    "tag":null,
+    "blocks": [
+      {
+        "type": "table-cell"
+      }
+    ],
+    "presets":[
+      {
+        "name": "Table Header"
+      }
+    ]
+  }
+{% endschema %}

@@ -1,0 +1,79 @@
+{% assign swatch = option.name | downcase %}
+{% assign option_name = section.settings.discount_option | downcase | split: "," %} 
+
+{% if swatch == 'color' %}
+  <h4>{{ swatch }}</h4>
+  <div class="pdp-{{ swatch }}-selecter variant-part">
+    <ul>
+      {% for value in option.values %}
+        <li>
+          {% assign color_prices = "" %}
+          {% assign compare_prices = "" %}
+          {% assign discounts = "" %}
+          
+          {% for variant in product.variants %}
+            {% if variant.option1 == value %}
+              {% assign price = variant.price | remove_last: "00" %}
+              {% assign compare_price = variant.compare_at_price | remove_last: "00" %}
+              {% assign discount = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round %}
+              
+              {% assign color_prices = color_prices | append: price | append: "," %}
+              {% assign compare_prices = compare_prices | append: compare_price | append: "," %}
+              {% assign discounts = discounts | append: discount | append: "," %}
+            {% endif %}
+          {% endfor %}
+          <input
+            type="radio"
+            id="{{ unique_id }}-{{ value }}"
+            name="option{{ option.position }}"
+            value="{{ value }}"
+            data-price = "{{ color_prices }}"
+            data-compare-price = "{{ compare_prices }}"
+            data-discount = "{{ discounts }}" 
+            data-index="{{ forloop.index0 }}"
+          >
+          <label for="{{ unique_id }}-{{ value }}" style="background: {{ value }}" class="content first"></label>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <div class="{% if swatch != 'size' %} pdp-{{swatch}}-selecter{% endif %} variant-part">
+    {% if swatch == 'size' %}
+      <div class="size_title">
+        <h4>{{ option.name }}</h4>
+      </div>
+    {% else %}
+      <h4>{{ option.name }}</h4>
+    {% endif %}
+    <div class="pdp-size-selecter variant-part">
+      <ul>
+        {% for value in option.values %}
+          {% assign variant = product.selected_or_first_available_variant %}
+          <li>
+            <input
+              type="radio"
+              id="{{ unique_id }}-{{ value }}"
+              name="option{{ option.position }}"
+              value="{{ value }}">
+            <label for="{{ unique_id }}-{{ value }}"><b>{{ value }}</b>
+              
+            {% if product.options.size > 1 and variant.compare_at_price and variant.price < variant.compare_at_price %}
+              <p class="option-price"> Get at: {{ variant.price | money }}</p>
+              <p class="option-compare-price">{{ variant.compare_at_price | money }}</p>
+              <p class="discount-price">{{ variant.compare_at_price
+                  | minus: variant.price
+                  | times: 100.0
+                  | divided_by: variant.compare_at_price
+                  | money_without_currency
+                  | times: 100
+                  | remove: '.0' }}%</p>
+            {% endif %}
+            
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}

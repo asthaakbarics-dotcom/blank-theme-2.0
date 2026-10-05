@@ -1,0 +1,32 @@
+{% render 'recently-viewed', recent-title: section.settings.recent-title, recent-button: section.settings.recent-button  %}
+
+{% schema %}
+  {
+    "name": "Recently Viewed",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "recently-viewed",
+        "default": true,
+        "label": "Recently View"
+      },
+      {
+    "type": "text",
+    "id": "recent-title",
+    "label": "Title",
+    "default":"Title"
+  },
+ {
+    "type": "text",
+    "id": "recent-button",
+    "label": "Title",
+    "default":"Title"
+  }
+    ],
+    "presets": [
+      {
+        "name": "Recently Viewed"
+      }
+    ]
+  }
+{% endschema %}

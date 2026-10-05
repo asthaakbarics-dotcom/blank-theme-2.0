@@ -1,12 +1,283 @@
+{% comment %} Password Protected Collection {% endcomment %}
+{% assign collection_password = collection.metafields.custom.password %}
+
+{% if collection_password != blank %}
+  <script>
+    $(document).ready(function () {
+      const collectionKey = "collection_{{ collection.handle }}_password";
+      const storedPassword = sessionStorage.getItem(collectionKey);
+      const collectionPassword = "{{ collection_password }}";
+
+      function loadCollectionContent() {
+        $.get('/collections/{{ collection.handle }}', function (data) {
+          $(".collection-wrapper").html($(data).find(".collection-wrapper").html());
+          $(".collection-wrapper .is-private").show();
+        });
+      }
+      $(".collection-wrapper .is-private").hide();
+
+      if (storedPassword !== collectionPassword) {
+        $(".collection-wrapper").html(`
+          <div class="container">
+            <h2 class="h1">This Collection is Password-Protected.</h2>
+            <form id="collection-password-form">
+              <label class="h4">Enter password:</label>
+              <input type="password" id="collection-password-input" class="btn-bg-border" />
+              <button type="submit" class="btn-bg-border">View Collection</button>
+              <p id="error-message" style="color:red; display:none;">Incorrect password. Try again.</p>
+            </form>
+          </div>
+        `);
+
+        $(document).on("submit", "#collection-password-form", function (e) {
+          e.preventDefault();
+          const inputPassword = $("#collection-password-input").val();
+          var constPassword = $
+          console.log(collectionPassword, inputPassword, inputPassword === collectionPassword)
+
+          if (inputPassword === collectionPassword) {
+            sessionStorage.setItem(collectionKey, inputPassword);
+            loadCollectionContent();
+          } else {
+            $("#error-message").show();
+          }
+        });
+      } else {
+        loadCollectionContent();
+      }
+
+      $(document).on("click", "#collection-wrapper", function (t){
+        t.preventdefault();
+        console.log(t.target)
+      })
+    });
+  </script>
+{% endif %}
+
+{% render 'breadcrumbs' %}
+<section class="collection-page">
+  <div class="container">
+    <div class="collection-wrapper" data-id="{{ section.id }}">
+      <div class="col-filter">
+        {% render 'filters', data: collection %}
+      </div>
+      {% if collection.products_count > 0 %}
+        <div class="col-collections">
+          {% paginate collection.products by 9 %}
+            <div class="col-collection-inner">
+              {% for product in collection.products %}
+                {% assign offset = paginate.current_offset | plus: forloop.index %}
+                {{ offset }}- {{ forloop.index }}
+                {% if product.featured_image != blank %}
+                  <div
+                    class="normal-product product-card col-product {% if product.tags contains 'private' %} is-private {% endif %}"
+                    data-product-handle="{{ product.handle }}"
+                    id="{{ section.id | append: product.id | handle}}"
+                  >
+                    <div class="product-image">
+                      <div class="product-slider-image">
+                        <a href="{{ product.url }}">
+                          <img
+                            src="{{ product.featured_image | image_url }}"
+                            alt="{{ product.featured_image.alt }}"
+                          width="100%" height="auto"></a>
+                      </div>
+                   
+                      {% if section.settings.popup-modal == 'bag-button' and product.variants.size > 1 %}
+                        <div class="product-slide-var">
+                          <div class="pdp-color-selecter variant-part">
+                            {% if product.available %}
+                              {% assign variant_id = product.id %}
+                              {% assign unique_id = variant_id | append: section.id | handle %}
+                              {% if product.available and product.variants.size > 1 %}
+                                {% for option in product.options_with_values %}
+                                  {% render 'swatch', option: option, unique_id: unique_id %}
+                                {% endfor %}
+                              {% endif %}
+                            {% endif %}
+                          </div>
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="product-content">
+                      <div class="product-details">
+                        <h3 class="product-name">
+                          {{
+                            product.title
+                            | append: ' - '
+                            | append: product.selected_or_first_available_variant.title
+                          }}
+                        </h3>
+                        <div class="price promo-price">
+                          <div class="sh1 desk">
+                            {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+                          </div>
+                      
+                          <div class="wishlist"></div>
+                          <div class="mob">
+                            <div class="sh1">
+                              {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+                            </div>
+                          </div>
+                        </div>
+                       
+                        <button type="button" class="compare-btn btn-bg-border" data-product='{{ product | json }}'> Compare </button>
+                        
+                      </div>
+                    </div>
+                    {% if section.settings.popup-modal == 'bag-button' %}
+                      <div class="cm-add-bag">
+                        {% form 'product', product %}
+                          <input
+                            type="hidden"
+                            name="id"
+                            value="{{ product.selected_or_first_available_variant.id }}"
+                          >
+                          <button
+                            type="submit"
+                            name="add"
+                            class="product--add-to-cart btn-bg-border {% if product.available == false %} disabled {% endif %}"
+                          >
+                            <span>add to bag</span>
+                            {% render 'icon-list', icon_type: 'cart-arrow' %}
+                          </button>
+                        {% endform %}
+                      </div>
+                    {% endif %}
+                    {% if section.settings.popup-modal == 'quick-view' %}
+                      <button
+                        class="quick-view-btn btn-bg-border"
+                        data-target="#quick-view-{{ product.id }}"
+                        data-id="{{ product.selected_or_first_available_variant.id }}"
+                        data-product-handle="{{ product.handle }}"
+                      >
+                        Quick View
+                      </button>
+                    {% endif %}
+                     {% render 'quick-view-product', product: product %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {%- if paginate.pages > 1 -%}
+              {% render 'pagination', paginate: paginate %}
+            {% endif %}
+          {% endpaginate %}
+          </div>
+      {% endif %}
+      <div class="mob-size-selecter">
+        <div class="popup-bg"></div>
+        <div class="size-select-popup">
+          <div class="close-size-popup">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 11">
+              <g><g><g><path fill="sixe" stroke="#000" stroke-miterlimit="20" d="M.5.5l9 9"></path></g><g><path fill="none" stroke="#000" stroke-miterlimit="20" d="M.5 9.965L9.5.5"></path></g></g></g>
+            </svg>
+          </div>
+          <div class="select-size-inner">
+            <div class="sh3">Select a size</div>
+            <ul>
+              <li>
+                <input type="radio" id="psize1" name="radio-group">
+                <label for="psize1">6</label>
+              </li>
+              <li>
+                <input type="radio" id="psize2" name="radio-group">
+                <label for="psize2">8</label>
+              </li>
+              <li>
+                <input type="radio" id="psize3" name="radio-group">
+                <label for="psize3">10</label>
+              </li>
+              <li>
+                <input type="radio" id="psize4" name="radio-group">
+                <label for="psize4">12</label>
+              </li>
+            </ul>
+            <div class="select-size-add-btn">
+              <button class="add_cart btn-bg-border" id="{{ product.selected_or_first_available_variant.id }}">
+                {{ 'products.product.add_to_cart' | t }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+$("body").on("change", ".collection-wrapper .variant-part ul li input[type='radio']", function () {
+  var selectedOptions = [];
+  $(".collection-wrapper .variant-part ul li input:checked").each(function (i,input) {
+    selectedOptions.push($(input).val());
+  });
+  var productCard = $(this).closest('.product-card');
+  var productHandle = productCard.data('product-handle');
+    $.getJSON(`/products/${productHandle}.js`, function (data) {
+        var ProductData = data;
+        if (ProductData) {
+            ProductData.variants.forEach(variant => {
+                if(JSON.stringify(variant.options).includes(JSON.stringify(selectedOptions))){
+                    console.log(variant);
+                    productCard.find('input[name="id"]').val(variant.id);
+                    productCard.find(".product-content .product-details .product-name").text(variant.name);
+                    productCard.find(".product-content .product-details .price .sh1").text(Shopify.formatMoney(variant.price).replace("$", "Rs."));
+                    if (variant.featured_image) {
+                      productCard.find(".product-image .product-slider-image a img").attr("src", variant.featured_image.src)
+                    }
+                }
+            });
+        }
+    });
+  });
+</script>
+
 {% schema %}
+{
+  "name": "Main Collection",
+  "class" : "main-collection-template",
+  "settings":[
   {
-    "name": "Section name",
-    "settings": []
-  }
+    "type": "select",
+    "id": "popup-modal",
+    "label": "Bag button view",
+    "options": [
+      {
+        "value": "quick-view",
+        "label": "Quick View"
+      },
+      {
+        "value": "bag-button",
+        "label": "Bag Button"
+      },
+    ],
+  "default": "bag-button"
+   },
+    {
+      "type": "select",
+      "id": "loading-type",
+      "label": "Pagination / Load More",
+      "options": [
+        {
+          "value": "load-more",
+          "label": "Load More"
+        },
+        {
+          "value": "pagination",
+          "label": "Pagination"
+        },
+        {
+          "value": "on-scroll",
+          "label": "On Scroll"
+        }
+      ],
+      "default":"pagination"
+    }
+  ],
+    "presets":[
+      {
+        "name":"Main Collection"
+      }
+    ]
+}
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

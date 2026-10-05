@@ -1,0 +1,108 @@
+<section id={{ section.id }}>
+  {% if section.settings.title !=blank %}
+  <div class="bundle-container container">
+   <div class="bundle-builder">
+        <h1>{{ section.settings.title }}</h1>
+        <h3 class="bundle-offer">Bundle 2 products and get 10% off!!</h3>
+        <p class="disclaimer">Discounts are not eligible with build your own gift orders</p>
+        
+        <div class="gift-steps">
+            <div class="step">
+                <h3 class="sh">STEP 1: CHOOSE YOUR FULL SIZE PRODUCTS</h3>
+              <div class="step-box"></div>
+            </div>
+            <div class="step">
+                <h3>STEP 2: ADD A LITTLE EXTRA (OPTIONAL)</h3>
+              <div class="step-box"></div>
+            </div>
+            <div class="step">
+                <h3>STEP 3: ADD YOUR FREEBIE</h3>
+              <div class="step-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-bundle">
+          {% if section.settings.bundle-products-1 != blank %}
+            <div class="main-product bundle-item">
+              <h3>Step-1: Select the main product</h3>
+              <ul>
+                {% for product in section.settings.bundle-products-1 %}
+                  <li>
+                    <input type="checkbox" id="product-{{ product.id }}" name="bundle-products" value="{{ product.id }}" data-product-id="{{ product.selected_or_first_available_variant.id }}">
+                    <label for="product-{{ product.id }}"></label>
+                      <img src="{{ product.selected_or_first_available_variant.featured_image | image_url: width: 60, height: 60 }}">
+                      <h4>{{ product.title }} - {{ product.selected_or_first_available_variant.price | money_with_currency }}</h4>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if section.settings.bundle-products-2 != blank %}
+            <div class="add-product bundle-item">
+              <h3>Step-2: Select complementary/small product</h3>
+              <ul>
+                {% for product in section.settings.bundle-products-2 %}
+                  <li>
+                    <input type="checkbox" id="product-{{ product.id }}" name="bundle-products" value="{{ product.id }}"  data-product-id="{{ product.selected_or_first_available_variant.id }}">
+                    <label for="product-{{ product.id }}"></label>
+                      <img src="{{ product.selected_or_first_available_variant.featured_image | image_url: width: 60, height: 60 }}">
+                      <h4>{{ product.title }} - {{ product.selected_or_first_available_variant.price | money_with_currency }}</h4>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          {% if section.settings.bundle-products-3 != blank %}
+            <div class="free-product bundle-item">
+              <h3>Step-3: Choose any freebie</h3>
+              <ul>
+                {% for product in section.settings.bundle-products-3 %}
+                  <li>
+                    <input type="checkbox" id="product-{{ product.id }}" name="bundle-products" value="{{ product.id }}"  data-product-id="{{ product.selected_or_first_available_variant.id }}">
+                    <label for="product-{{ product.id }}"></label>
+                      <img src="{{ product.selected_or_first_available_variant.featured_image | image_url: width: 60, height: 60 }}">
+                      <h4>{{ product.title }} - {{ product.selected_or_first_available_variant.price | money_with_currency }}</h4>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+          <button class="btn-bg-border" id="apply-bundle-btn">Apply Bundle</button> 
+        </div>
+  </div>
+  {% endif %}
+</section>
+
+{% schema %}
+  {
+    "name": "Product Bundle",
+    "settings": [
+      {
+        "type": "richtext",
+        "id": "title",
+        "label": "Enter Title Here..."
+      },
+      {
+        "type": "product_list",
+        "id": "bundle-products-1",
+        "label": "Choose the main product"
+      },
+      {
+        "type": "product_list",
+        "id": "bundle-products-2",
+        "label": "Choose a complementary"
+      },
+      {
+        "type": "product_list",
+        "id": "bundle-products-3",
+        "label": "Your Freebie"
+      },
+    ],
+    "presets": [
+      {
+      "name": "Product Bundle"
+      }
+    ]
+  }
+{% endschema %}

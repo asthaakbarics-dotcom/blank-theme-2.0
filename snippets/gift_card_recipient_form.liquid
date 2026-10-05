@@ -1,0 +1,143 @@
+<style>
+  #gift-card-form {
+    margin: 15px 0;
+  }
+
+  #gift-card-form .top {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  #gift-card-form .top .form-check {
+    width: 20px;
+    height: 20px;
+    position: relative;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+
+  #gift-card-form .top .form-check:before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 0.5px solid var(--black);
+    border-radius: 2px;
+    display: block;
+  }
+
+  #gift-card-form .top .form-check:checked:before {
+    background-color: var(--black);
+  }
+
+  #gift-card-form .top .form-check:checked:after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 3px;
+    width: 5px;
+    height: 10px;
+    border: 2px solid var(--white);
+    border-left: 0;
+    border-top: 0;
+    transform: rotate(45deg);
+  }
+
+  #gift-card-form .bottom {
+    display: none;
+    margin-top: 10px;
+  }
+
+  #gift-card-form .bottom input,
+  #gift-card-form .bottom textarea {
+    padding: 10px;
+    border: 1px solid var(--black);
+    font-size: 13px;
+    font-weight: 400;
+    width: 100%;
+    margin: 5px 0;
+  }
+
+  #gift-card-form textarea {
+    min-height: 80px;
+  }
+
+  .field {
+    margin: 0 !important;
+  }
+
+  .error {
+    color: red;
+    font-size: 12px;
+    display: none;
+  }
+
+  .error.active {
+    display: block;
+  }
+</style>
+<div id="gift-card-form">
+  <!-- Checkbox for toggling recipient details -->
+  <div class="top">
+    <input type="checkbox" id="form-check" class="form-check" name="properties[__shopify_send_gift_card_to_recipient]">
+    <label for="form-check">I want to add this as gift card</label>
+  </div>
+
+  <!-- Recipient details form -->
+  <div class="bottom">
+    <input type="hidden" name="properties[Is Gift]" value="true">
+    
+    <div class="field">
+      <input type="email" placeholder="Email" name="properties[Recipient email]" id="recipient-email">
+      <span class="error" id="email-error">Email is invalid</span>
+    </div>
+
+    <div class="field">
+      <input type="text" placeholder="{{ 'customer.addresses.first_name' | t }}" name="properties[Recipient name]" id="recipient-name">
+    </div>
+
+    <div class="field">
+      <textarea placeholder="{{ 'gift_cards.issued.subtext' | t }}" name="properties[Message]" id="gift-message"></textarea>
+    </div>
+
+    <div class="field">
+      <input type="date" name="properties[Send on]" placeholder="Date" id="send-date">
+    </div>
+  </div>
+</div>
+
+<script>
+  // Plain JavaScript implementation
+  $(document).ready(function () {
+    const formCheck = $("#form-check");
+    const formBottom = $("#gift-card-form .bottom");
+    const emailField = $("#recipient-email");
+    const emailError = $("#email-error");
+
+    // Toggle visibility of the bottom form
+    formCheck.on("change", function () {
+        if (formCheck.is(":checked")) {
+            formBottom.show();
+        } else {
+            formBottom.hide();
+            // Clear inputs when the form is hidden
+            formBottom.find("input, textarea").val("");
+            emailError.removeClass("active");
+        }
+    });
+
+    // Validate email field
+    const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    emailField.on("input", function () {
+        const emailValue = $.trim(emailField.val());
+        if (!validateEmail(emailValue)) {
+            emailError.addClass("active");
+        } else {
+            emailError.removeClass("active");
+        }
+    });
+});
+
+</script>

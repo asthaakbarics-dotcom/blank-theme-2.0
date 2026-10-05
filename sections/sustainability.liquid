@@ -1,0 +1,101 @@
+<div class="wrapper">
+  <section class="page-banner">
+    {% if section.settings['banner-image'] and section.settings['button-text'] != blank %}
+      <div class="banner-img">
+        <img class="desk" src="{{ section.settings.banner-image | image_url }}" alt="collection Banner">
+        <img class="mob" src="{{ section.settings.banner-image | image_url }}" alt="collection Banner">
+        <div class="page-banner-label">
+          <div class="sh1">{{ section.settings['button-text'] }}</div>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+  {% if section.blocks != blank %}
+    <section class="sustainability-tab-view">
+      <div class="container">
+        <div class="sustainability-inner sustainabilty">
+          <div class="sut-top-tab">
+            <ul>
+              {% for block in section.blocks %}
+                <li>
+                  <a href="#" class="tab-link" data-tab="{{ forloop.index }}">{{ block.settings.tab_title }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="sut-bottom-tabs">
+            {% for block in section.blocks %}
+              <div class="sut-bottom-tab" id="tab-{{ forloop.index }}">
+                <div class="sut-bottom-tab-inner">
+                  <div class="sut-bottom-content ">
+                    <div class="sut-content-main">
+                      <h4 class="sut-title sut-bottom content">{{ block.settings.tab_para }}</h4>
+                      <h4>{{ block.settings.tab_content }}</h4>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Sustainability",
+  "class": "section-sustainability",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner-image",
+      "label": "Select Banner Image here"
+    },
+    {
+      "type": "text",
+      "id": "button-text",
+      "label": "Banner Button"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Sustainability ",
+      "type": "sustainability",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "tab_title",
+          "label": " Tab Title"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "tab_para",
+          "label": "Paragraph title"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_content",
+          "label": "Tab Content"
+        },
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sustanability",
+      "blocks": [
+        {
+          "type": "sustainability",
+          "settings":
+          {
+          "tab_title":"Default Title",
+          "tab_content":"<p>Default Content</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

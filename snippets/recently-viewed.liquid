@@ -1,0 +1,22 @@
+{% if section.settings.recently-viewed == true %}
+  {% if recent-title != blank %}
+    <div class="container" id="recently-viewed-container">
+      <div class="new-arrivals-inner">
+        <div class="new-ar-btn">
+          <a href="#" class="arrow-btn">
+            <span>{{ recent-title }}</span> {% render 'icon-list', icon_type: 'arrow-btn' %}
+          </a>
+        </div>
+        <div class="new-ar-product product-card-main" data-button="{{ recent-button }}">
+          <div class="new-ar-inner" id="recently-viewed-products">
+           </div>
+          <div class="mob-shop-all-btn">
+            <a href="{{ shop.url }}/collections/all" class="btn-bg-border">
+              <span>Shop all new arrivals</span> {% render 'icon-list', icon_type: 'shop-all-newarrivals' %}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endif %}

@@ -1,0 +1,63 @@
+{% if section.settings.ctdn_headline != blank %} 
+  {% assign countdown_year = section.settings.ctdn_year %}
+      {% assign countdown_month = section.settings.ctdn_month | prepend: "0" | slice: -1 %}
+      {% assign countdown_date = section.settings.ctdn_date | prepend: "0" | slice: -1 %}
+      {% assign formatted_date = countdown_year | append: "-" | append: countdown_month | append: "-" | append: countdown_date %}
+  <div id="countdown">
+    <h1 id="headline">{{ section.settings.ctdn_headline }}</h1>
+    <div class="timer" data-value="{{ section.settings.ctdn-date | date: "%Y-%m-%d %H:%M:%S" }}" data-val="{{ formatted_date | date: "%Y-%m-%d %H:%M:%S"}}">
+    </div>
+      
+    <div id="content" class="countdown" style="display:none;">
+      <span>The sale has ended!</span>
+    </div>
+  </div>
+  <div class="anc-inner">{% render 'icon-list', icon_type: 'anc-heart-icon' %}</div>
+{% endif %}
+
+<script>
+$(document).ready(function () {
+  var timer = $('#countdown .timer');
+  var date = timer.attr('data-value');
+  var date1 = timer.attr('data-val');
+  var target = new Date(date);
+  var headline = $('#headline');
+  var content = $('#content');
+  console.log(timer, date)
+
+  if (!date) {
+    console.error('Countdown date is missing!');
+    return;
+  }
+
+  if (isNaN(target)) {
+    console.error('Invalid date format:', date);
+    return;
+  }
+  function updateCountdown() {
+    var now = new Date();
+    var timeDifference = target - now;
+
+    if (timeDifference <= 0) {
+      headline.hide();
+      content.show();
+      clearInterval(timerInterval);
+      return;
+    }
+    var days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+    var hours = Math.floor((timeDifference / (1000 * 60 * 60)) % 24);
+    var minutes = Math.floor((timeDifference / (1000 * 60)) % 60);
+    var seconds = Math.floor((timeDifference / 1000) % 60);
+
+    timer.html(`
+      <span>${days}day/s : </span> 
+      <span>${hours}hrs : </span> 
+      <span>${minutes}mins : </span> 
+      <span>${seconds}secs : </span>
+    `);
+  }
+  updateCountdown();
+  var timerInterval = setInterval(updateCountdown, 1000);
+});
+
+</script>

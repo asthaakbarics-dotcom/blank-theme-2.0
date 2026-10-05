@@ -1,0 +1,33 @@
+<div class="hotspot" style="top: {{ block.settings.top }}%; left: {{ block.settings.left }}%;">
+    <div class="hotspot-info">
+      {{ block.settings.feature }}
+    </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Hotspot",
+    "settings": [
+      {
+        "type": "richtext",
+        "id": "feature",
+        "label": "Features"
+      },
+      {
+        "type": "number",
+        "id": "top",
+        "label": "Top position for hotspot",
+        "info":"Add in numeric format e.g. 10"
+      },
+      {
+        "type": "number",
+        "id": "left",
+        "label": "Left position for hotspot",
+        "info":"Add in numeric format e.g. 10"
+      }
+    ],
+    "presets":[{
+      "name": "Hotspot"
+    }]
+  }
+{% endschema %}

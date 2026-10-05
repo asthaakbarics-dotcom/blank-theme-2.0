@@ -1,0 +1,69 @@
+{% if section.blocks != blank %}
+  <div class="container">
+    <div class="wrap flex">
+      {% for block in section.blocks %}
+        {% if block.settings.blog != blank %}
+          <div class="blog-item">
+            <a href="{{ block.settings.blog.url }}">
+              {% if block.settings.blog.articles.first.image != blank %}
+                <img src="{{ block.settings.blog.articles.first.image | image_url}}">
+              {% endif %}
+              <h6 class="title text-center">{{ block.settings.blog.title }}</h6>
+            </a>
+          </div>
+        {% else %}
+          <div class="blog-item">
+            <a href="{{ block.settings.url }}">
+              {% if block.settings.blog_image != blank %}
+                <img src="{{ block.settings.blog_image | image_url}}" width="auto" height="auto">
+              {% endif %}
+              <h6 class="title text-center">{{ block.settings.blog_title }}</h6>
+            </a>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="container">
+    <h2>empty</h2>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Blogs",
+  "tag": "section",
+  "class": "blog-section",
+  "settings": [],
+  "presets": [
+    {
+    "name": "Blogs"
+  }
+  ],
+  "blocks": [{
+    "type": "blog",
+    "name":"Blog",
+    "settings": [{
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "image_picker",
+      "id": "blog_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "blog_title",
+      "label": "Title"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "Link"
+    }]
+  }],
+}
+{% endschema %}

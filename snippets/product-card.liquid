@@ -1,0 +1,39 @@
+<div class="product-container" style="width:33.33%">
+  {% unless product.tags contains 'private' %}
+  <div class="cm-ar-pr">
+    <div class="product-card">
+    <div class="product-image">
+      <a href="{{ product.url }}">
+      <img src="{{ product.featured_image| image_url }}" alt="New arrivals">
+      </a>
+      <a href="{{ product.url }}" class="cart-icon">
+        {% render 'icon-list', icon_type: 'cart' %}
+      </a>
+    </div>
+    <div class="product-content">
+      <div class="product-details">
+        <h3 class="product-name">{{ product.title }}</h3>
+        <div class="sh1 price">{{ product.price | money_with_currency }}</div>
+      </div>
+  
+      <div class="pr-shop-btn">
+              {% form 'product', product %}
+                <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                 {%- if product.selected_or_first_available_variant.inventory_quantity > 0 -%}
+                  <button type="submit" name="add" class="product--add-to-cart btn-bg-border">
+                    <span>{{ 'products.product.add_to_cart' | t }}</span>
+                    {% render 'icon-list', icon_type: 'cart-arrow' %}
+                  </button>
+                {%- else -%}
+                  <button type="submit" class="product--add-to-cart btn-bg-border" disabled>
+                    <span>Sold Out</span>
+                    {% render 'icon-list', icon_type: 'cart-arrow' %}
+                  </button>
+                {%- endif -%}
+              {% endform %}
+            </div>
+      </div>
+    </div>
+  </div>
+    {% endunless %}
+</div>

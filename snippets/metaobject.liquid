@@ -1,0 +1,44 @@
+<div class="metaobject">
+  <h2>Product metafields with multiple entities</h2>
+  {% for data in product.metafields.custom.product_metaobject_test_2.value %}
+    {{ data.single_line_meta -}}
+    <br>
+    {{ data.single_product_meta }}
+    {% assign product_t = all_products[data.single_product_meta] %}
+    {{ product_t.title }}
+  {% endfor %}
+  <br>
+  <br>
+
+  <h2>Shop metaobjects</h2>
+  {{ shop.metaobjects.metaobject_new['test-data'].single_line_meta -}}
+  <br>
+  {{ shop.metaobjects.metaobject_new['test-data'].single_product_meta }}
+
+  <br>
+  <br>
+  <h2>MetaObject Types</h2>
+  {{ product.metafields.custom.product_metaobject_type.value.multi_line_text -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.integer -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.decimal -}}
+  <br>
+  <img src="{{ product.metafields.custom.product_metaobject_type.value.product | image_url }}" width="10%" height="10%">
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.file_reference -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.date_and_time -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.date -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.dimension.value -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.volume.value -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.weight.value -}}
+  <br>
+  {{ product.metafields.custom.product_metaobject_type.value.collection }}
+</div>
+
+{{ product.metafields.custom.product_metaobject_test_2 }}

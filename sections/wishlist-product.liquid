@@ -1,0 +1,13 @@
+{% if template.suffix contains 'giftbox' %}
+  {% render 'gift-card' %}
+{% else %}
+  {% render 'product-card', template: template  %}
+{% endif %}
+
+
+{% schema %}
+  {
+    "name": "Wishlist Product",
+    "settings": []
+  }
+{% endschema %}

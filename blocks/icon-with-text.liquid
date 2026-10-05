@@ -1,0 +1,77 @@
+{% style %}
+  .block-{{ block.id }} .icon-box{
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .block-{{ block.id }} .icon-box .icon{
+    border: 1px solid #231f20;
+    height: clamp(20px, 6vw, 60px);
+    width: clamp(20px, 6vw, 60px);
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    border-radius: 60px;
+  }
+  
+ .block-{{ block.id }} .icon-box .icon img{
+    height: clamp(8px, 3.5vw, 30px);
+    width: clamp(8px, 3.5vw, 30px);
+    object-fit: contain;
+ }
+
+  .block-{{ block.id }} .icon-box span{
+    font-size: clamp(4px, 1.5vw, 18px);
+    color: #000;
+    font-family: Roboto;
+  }
+{% endstyle %}
+{{product.metafields.custom.text}}
+<div class="block-{{ block.id }}">
+    <div class="icon-box">
+      {% if block.settings.icon != blank %}
+        <div class="icon">
+          <img src="{{ block.settings.icon | image_url }}" alt="{{ block.settings.icon.alt }}" width="auto" height="auto">
+        </div>
+      {% endif %}
+      {% if block.settings.text != blank %}
+          <span>{{ block.settings.text }}</span>
+      {% endif %}
+    </div>
+</div>
+
+{% schema %}
+  {
+    "name": "Icon with Text",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "icon",
+        "label": "Icon"
+      },
+      {
+        "type": "text",
+        "id": "text",
+        "label": "Text"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Icon with Text"
+      },
+      {
+        "name": "Icon"
+      },
+      {
+        "name": "Text",
+        "settings": {
+          "text":"<h3>Lorem Ipsum</h3>"
+        }
+      }
+    ]
+  }
+{% endschema %}

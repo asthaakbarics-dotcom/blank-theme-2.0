@@ -1,0 +1,42 @@
+{% style %}
+  .section-{{ section.id }} .container{
+    display: flex;
+    gap: 4%;
+    justify-content: center;
+    margin: 10% auto;
+  }
+{% endstyle %}
+
+<section class="section-{{section.id}}">
+  <div class="container">
+    {% content_for 'blocks' %}
+  </div>
+  
+  {% assign sorted_array = shop.metaobjects.metaobject_new.values | sort_natural: 'date' %}
+  SORTED>>>>><br>
+  {% for value in sorted_array %}
+    {{ value.single_line_meta.value }}<br>
+  {% endfor %}
+  <br>
+  UNSORTED>>>>><br>
+  {% for value in shop.metaobjects.metaobject_new.values %}
+    {{ value.single_line_meta.value }}<br>
+    {% endfor %}
+</section>
+  {% render 'localization' %}
+{% schema %}
+  {
+    "name": "Icons with Text",
+    "settings": [],
+    "blocks": [
+      {
+        "type": "@theme"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Custom Section"
+      }
+    ]
+  }
+{% endschema %}

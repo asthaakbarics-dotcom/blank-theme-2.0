@@ -1,0 +1,6 @@
+
+<ul>
+{% for item in product.metafields["custom_fields"]["quality"].value %}
+<li><span class="metafield-single-line-text-field">{{ item }}</span></li>
+{% endfor %}
+</ul>

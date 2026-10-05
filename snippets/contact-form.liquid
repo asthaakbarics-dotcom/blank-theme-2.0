@@ -1,0 +1,20 @@
+{% form 'contact', method: 'POST', id:"contactForm"%}
+  {{ form.errors | default_errors }}
+  <div class="name input-wrapper">
+    <input type="tel" name="contact[name]" id="name" placeholder="Name*"/>
+  </div>
+  <div class="email input-wrapper">
+    <input type="email" name="contact[email]" id="email" placeholder="Email*"/>
+  </div>
+  <div class="message input-wrapper">
+    <textarea name="contact[body]" id="message" cols="30" rows="10" required placeholder="Message*" ></textarea>
+  </div>
+  <div class="submit message-btn">
+    <a href="#" class="btn-bg-border" id="submitBtn">
+            <span>Send message</span>
+            {% render 'icon-list', icon_type: 'cart-arrow' %}
+        </a>
+  </div>
+{% endform %}
+
+

@@ -1,0 +1,100 @@
+<div class="container">
+  {% if cart.item_count > 0 %}
+    <div class="main_cart_title {{ section.settings.title_position }}">
+      <h3>{{ 'cart.general.title' | t }}</h3>
+    </div>
+    {% form 'cart', cart %}
+      <div class="main_cart_wrapper">
+        <div class="cart_tbl">
+          <div class="cart_table_title">
+            <p class="subheader2 title_product">{{ 'cart.label.product' | t }}</p>
+            <p class="subheader2 title_price">{{ 'cart.label.price' | t }}</p>
+            <p class="subheader2 title_qty ">{{ 'cart.label.quantity' | t }}</p>
+            <p class="subheader2 title_total">{{ 'cart.label.total' | t }}</p>
+          </div>
+          <div class="cart-items">
+            {% for item in cart.items %}
+              <div class="cart_table_content_list">
+                <div class="cart_table_content">
+                  <div class="cart_table_image">
+                    <a href="{{ item.url }}" class="classic_item">
+                      <img src="{{ item.image | image_url }}" alt="{{ item.title }}" width="auto" height="auto">
+                    </a>
+                  </div>
+                  <div class="cart_subcontent desk-only">
+                    <a href="{{ item.url }}" class="subh3">{{ item.title }}</a>
+                    {{ item.product.description | truncatewords: 10 }}
+                  
+                    <div class="edit-cart-item">
+                      <button class="btn-bg-border" id="cart-edit" type="button" data-id="{{ item.variant.id }}" data-handle="{{ item.variant.product.handle }}">Edit</button>
+                      {% render 'cart-edit-item', product: item.product %}
+                    </div>
+                  </div>
+                </div>
+                <div class="cart_table_price">
+                  <p class="money">{{ item.price | money_without_trailing_zeros }}</p>
+                </div>
+                {%- if item.product.tags contains 'preorder' -%}
+                    <span class="badge badge-warning sh4">Pre-Order Item</span>
+                  {%- endif -%}
+                <div class="cart_table_qty qty_selector">
+                  <div class="qty-box-wrp flex align-center ">
+                    <div class="qty-box quantity">
+                      <span class="qty minus">-</span>
+                      <input
+                        type="number"
+                        size="1"
+                        min="1"
+                        readonly=""
+                        value="{{ item.quantity }}"
+                        name="updates[]"
+                        class="qty-btn"
+                        id="{{ item.variant_id }}"
+                        data-key="{{ item.key }}"
+                        data-bundle-id="{{ item.properties._bundle_id }}"
+                      >
+                      <span class="qty plus">+</span>
+                    </div>
+                    <div class="remove-cart-item">
+                      <a class="remove_item" title="Remove item" data-id="{{ item.variant_id }}" data-bundle-id="{{ item.properties._bundle_id }}">
+                        {{- 'cart.general.remove' | t -}}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="cart_table_lineprice">
+                  <span class="total_money">{{ item.final_line_price | money_without_trailing_zeros }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <!-- Order Protection Checkbox -->
+          <div class="order-protection">
+            <label>
+        {% if product.type == "OrderProtection" %}
+              <input type="checkbox" name="attributes[Order Protection]" value="Yes" id="orderProtectionCheckbox" data-id="{{ product.id }}" >
+              Add Order Protection for Rs.198 (Optional)
+      {% endif %}
+            </label>
+          </div>
+        <div class="total_box flex direction-column align-end">
+          <div class="price_total_box">
+            <div class="top_subtotal">
+              <span>{{ 'cart.general.subtotal' | t }}</span>
+              <span>{{ cart.total_price | money_without_trailing_zeros }}</span>
+            </div>
+            <button type="submit" id="CartDrawer-Checkout" name="checkout" class="line-btn subtotal_button">
+              {{ 'cart.general.checkout' | t }}
+            </button>
+          </div>
+          <p class="price_mt">{{ 'cart.general.shipping_at_checkout' | t }}</p>
+        </div>
+      </div>
+    {% endform %}
+  {% else %}
+    <div class="main_cart_title text-center }}">
+      <h3>{{ 'cart.general.empty' | t }}</h3>
+    </div>
+  {% endif %}
+</div>

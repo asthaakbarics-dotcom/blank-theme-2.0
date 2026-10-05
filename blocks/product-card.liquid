@@ -1,0 +1,42 @@
+{% style %}
+  .sh4 {
+    text-align: center;
+  }
+{% endstyle %}
+
+<div class="container">
+  <div class="new-arrivals-inner">
+    {% render 'product-card', product: block.settings.product %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product Card",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "metaobject",
+      "id": "new-meta1",
+      "label": "MetaObject",
+      "metaobject_type": "metaobject_new"
+    },
+    {
+      "type": "metaobject_list",
+      "id": "new_meta",
+      "label": "Materials",
+      "metaobject_type": "shopify--material",
+      "limit": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Card"
+    }
+  ]
+}
+{% endschema %}

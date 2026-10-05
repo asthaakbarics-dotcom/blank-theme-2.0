@@ -1,12 +1,540 @@
+<div class="announcement-bar">
+  {% if section.settings['announcement-bar'] != blank %}
+    <div class="container">
+      <div class="anc-inner">
+        {% render 'icon-list', icon_type: 'anc-inner' %}
+        <span> {{ section.settings['announcement-bar'] }} </span>
+        {% render 'icon-list', icon_type: 'anc-heart-icon' %}
+        <div class="close-icon">
+          {% render 'icon-list', icon_type: 'close-icon' %}
+        </div>
+        {% if section.settings.countdown == true %}
+          {% render 'countdown' %}
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<header>
+  <div class="header">
+    <div class="header-top">
+      <div class="container">
+        <div class="head-top-inner">
+          {% if section.settings.instagram != blank %}
+            <div class="ht-left">
+              <a href="https://www.instagram.com/sundaemuse/?hl=en">
+                <span>{{ section.settings.instagram }}</span>
+                {{ settings.instagram_logo }}
+              </a>
+            </div>
+          {% endif %}
+          <div class="ht-center">
+            <a href="/">
+              {% if section.settings.header_logo != blank %}
+                <img src="{{ section.settings.header_logo | image_url}} ">
+              {% elsif section.settings['header-logo-2'] != blank %}
+                {{ section.settings['header-logo-2'] }}
+              {% else %}
+                {{ shop.name }}
+              {% endif %}
+            </a>
+          </div>
+          <div class="ht-right">
+            <ul>
+              <li class="compare">
+                <a href="/pages/compare-products" id="compare-link">Compare (<span id="compare-count">0</span>)</a>
+              </li>
+              <li class="currency">
+                <a href="#">AU$</a>
+              </li>
+              <li class="wishlist">
+                <a href="/pages/swym-wishlist">Wishlist</a>
+              </li>
+              <li class="signin">
+                {% if shop.customer_accounts_enabled %}
+                  {% if customer %}
+                    <a href="{{ routes.account_url }}">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        fill="none"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    </a>
+                  {% else %}
+                    <a id="custom-login-link" href="{{ routes.storefront_login_url }}">SIGN IN</a>
+                  {% endif %}
+                {% endif %}
+              </li>
+              <li class="cart cart_mini">
+                <a href="{{ routes.cart_url }}" class="cart-a">
+                  <span class="cart-count cart_count">{{ cart.item_count }}</span>
+                  {% render 'icon-list', icon_type: 'cart' %}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="header-bottom">
+      <div class="container">
+        <div class="head-bottom-inner">
+          <div class="hb-left">
+            <ul>
+              <!-- Main menu -->
+              {% if section.settings.main_menu != blank %}
+                {% for menu in section.settings.main_menu.links %}
+                  <li>
+                    <a href="{{ menu.url }}">
+                      <span>{{ menu.title }}</span>
+                    </a>
+                    {% for block in section.blocks %}
+                      {% assign menu_title = menu.title | handle %}
+                      {% assign block_title = block.settings.mega_title | handle %}
+                      {% if menu_title == block_title %}
+                        <div class="mega-menu-wp">
+                          <div class="container">
+                            <div class="mega-menu-inner">
+                              <div class="menu-left">
+                                {% if block.settings.menu_first != blank %}
+                                  <div class="menu-col hyper-link">
+                                    <ul>
+                                      {% for links in block.settings.menu_first.links %}
+                                        <li>
+                                          <a href="{{ links.url }}">{{ links.title }}</a>
+                                        </li>
+                                      {% endfor %}
+                                    </ul>
+                                  </div>
+                                {% endif %}
+                                {% if block.settings.menu_second != blank %}
+                                  <div class="menu-col">
+                                    {% for links in block.settings.menu_second.links %}
+                                      <div class="menu-rows">
+                                        <div class="row-wrapper">
+                                          <div class="sh3">{{ links.title }}</div>
+                                        </div>
+                                        <ul>
+                                          {% for links in links.links %}
+                                            <li>
+                                              <a href="{{ links.url }}">{{ links.title }}</a>
+                                            </li>
+                                          {% endfor %}
+                                        </ul>
+                                      </div>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                                {% if block.settings.menu_third != blank %}
+                                  <div class="menu-col">
+                                    {% for links in block.settings.menu_third.links %}
+                                      <div class="menu-rows">
+                                        <div class="sh3">{{ links.title }}</div>
+                                        <ul>
+                                          {% for links in links.links %}
+                                            <li>
+                                              <a href="{{ links.url }}">{{ links.title }}</a>
+                                            </li>
+                                          {% endfor %}
+                                        </ul>
+                                      </div>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                                {% if block.settings.menu_forth != blank %}
+                                  <div class="menu-col">
+                                    {% for links in block.settings.menu_forth.links %}
+                                      <div class="menu-rows">
+                                        <div class="sh3">{{ links.title }}</div>
+                                        <ul>
+                                          {% for links in links.links %}
+                                            <li>
+                                              <a href="{{ links.url }}">{{ links.title }}</a>
+                                            </li>
+                                          {% endfor %}
+                                        </ul>
+                                      </div>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                                {% if block.settings.menu_fifth != blank %}
+                                  <div class="menu-col">
+                                    {% for links in block.settings.menu_fifth.links %}
+                                      <div class="menu-rows">
+                                        <div class="sh3">{{ links.title }}</div>
+                                        <ul>
+                                          {% for links in links.links %}
+                                            <li>
+                                              <a href="{{ links.url }}">{{ links.title }}</a>
+                                            </li>
+                                          {% endfor %}
+                                        </ul>
+                                      </div>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                              </div>
+                              {% if block.settings.mega_collection != blank %}
+                                <div class="menu-right">
+                                  <div class="menu-img-wrap">
+                                    {% for collection in block.settings.mega_collection %}
+                                      <a href="{{ routes.collections_url }}">
+                                        <img src="{{ collection.featured_image | image_url}}" alt="Menu Image">
+                                      </a>
+                                      <div class="sh1">{{ collection.title }}</div>
+                                    {% endfor %}
+                                  </div>
+                                </div>
+                              {% endif %}
+                            </div>
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+          <div class="hb-right">
+            <div class="header-search">
+              <div class="header-search-inner">
+                <form action="/search" method="get" class="search-form">
+                  <input
+                    type="text"
+                    id="search-input"
+                    placeholder="Search"
+                    autocomplete="off"
+                    name="q"
+                    value="{{ search.terms | escape }}"
+                  >
+                  {% render 'icon-list', icon_type: 'search' %}
+                  <div id="search-results" class="search-results"></div>
+                </form>
+
+                <div class="close-search">
+                  {% render 'icon-list', icon_type: 'close-search' %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mob-menu">
+          <div class="menu-hemburger">
+            <a href="#">
+              <span></span>
+              <span></span>
+            </a>
+          </div>
+          <div class="mob-controller">
+            <ul>
+              <li>
+                <a href="#">
+                  {% render 'icon-list', type: 'mob-controller' %}
+                </a>
+              </li>
+              <li>
+                <a href="#">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="19" height="17" viewBox="0 0 19 17">
+                    <g><g><path d="M18.571 6.111c.062 1.248-.338 2.317-.934 3.337-.731 1.26-1.708 2.31-2.765 3.294-1.604 1.487-3.368 2.747-5.224 3.896-.147.086-.258.074-.393-.012a36.128 36.128 0 0 1-4.793-3.503c-1.223-1.057-2.293-2.255-3.159-3.62a6.097 6.097 0 0 1-.928-4.135c.148-1.168.59-2.2 1.426-3.042A5.118 5.118 0 0 1 4.843.832c1.395-.178 2.66.172 3.773 1.045.276.215.51.473.756.719.08.08.116.068.184-.006.64-.72 1.389-1.266 2.31-1.567a4.75 4.75 0 0 1 2.035-.197c.89.099 1.733.363 2.482.867.775.522 1.31 1.235 1.709 2.07.252.53.4 1.088.48 1.66.03.233 0 .485 0 .688z"></path></g></g>
+                  </svg>
+                </a>
+              </li>
+              <li class="cart">
+                <a href="https://astha-cirkle.myshopify.com/cart">
+                  {% render 'icon-list', icon_type: 'cart' %}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-head-logo">
+    <div class="mob-head-top">
+      <a href="index-one.html">
+        <svg xmlns="http://www.w3.org/2000/svg" width="253" height="30" viewBox="0 0 253 30">
+          <g><g><g><path d="M44.837 28.265l.212-.044c.342-.555.512-2.43.51-5.625V6.946a37.166 37.166 0 0 0-.212-4.478 3.985 3.985 0 0 0-.298-1.194h-.212v-.247h3.838l15.69 21.781V6.947a36.289 36.289 0 0 0-.205-4.479 6.218 6.218 0 0 0-.168-.938l-.13-.256h-.171v-.247h2.944v.257l-.216.044c-.04.041-.04.168-.082.213a7.719 7.719 0 0 0-.216.938 39.41 39.41 0 0 0-.167 4.478V29.21h-1.28l-.045-.082L47.042 4.814v17.782c-.006 1.495.066 2.99.215 4.478.032.316.088.63.168.938l.13.257h.212v.253h-2.94z"></path></g><g><path d="M17.273 2.328a.586.586 0 0 1 .308.22v2.245h-.616c-.281-.532-.672-.999-1.147-1.37-1.01-.835-1.712-1.01-3.17-1.496a10.726 10.726 0 0 0-3.126-.616C6.047 1.315 3.58 3.766 3.58 7.303c0 2.245 2.687 4.621 7.75 6.207 5.585 1.807 7.838 5.108 7.838 7.97 0 2.51-.884 4.402-2.596 5.765-1.711 1.363-3.834 1.982-6.344 1.982A25.362 25.362 0 0 1 .85 27.29c-.219-.09-.308-.175-.308-.22a.472.472 0 0 1-.044-.397l.044-.342v-1.506h.623a3.53 3.53 0 0 0 1.763 1.804 15.96 15.96 0 0 0 6.505 1.63l.175.044h.133c3.742 0 6.56-1.849 6.56-5.502 0-2.424-2.599-4.978-7.874-6.693C3.007 14.38.823 11.264.823 8.58c0-2.599.821-4.578 2.492-6.033C4.985 1.092 7.102.39 9.7.39c1.849 0 4.359.661 7.573 1.938z"></path></g><g><path d="M229.023 2.328a.56.56 0 0 1 .305.22v2.245h-.613c-.28-.532-.672-.999-1.147-1.37-1.027-.835-1.711-1.01-3.17-1.496a10.726 10.726 0 0 0-3.125-.616c-3.479 0-5.944 2.465-5.944 5.988 0 2.246 2.688 4.622 7.751 6.207 5.59 1.808 7.833 5.108 7.833 7.97 0 2.51-.88 4.403-2.595 5.766-1.715 1.362-3.83 1.985-6.33 1.985a25.362 25.362 0 0 1-9.377-1.937c-.22-.09-.308-.175-.308-.22a.473.473 0 0 1-.045-.397l.045-.342v-1.506h.616c.345.797.971 1.439 1.76 1.804a15.992 15.992 0 0 0 6.504 1.63l.175.044h.134c3.742 0 6.56-1.849 6.56-5.502 0-2.424-2.6-4.978-7.875-6.693-5.416-1.712-7.618-4.844-7.618-7.532 0-2.598.836-4.577 2.51-6.032s3.786-2.157 6.385-2.157c1.845.003 4.355.664 7.57 1.941z"></path></g><g><path d="M183.222 22.671l-.838-18.145v-.897c0-1.657.089-2.688.263-3.18l.09-.179h.222V0h-4.194l-9.312 24.376L158.73 0h-3.307v.27h.174c.045.045.045.134.09.134.065.203.11.411.133.623.101.983.144 1.97.13 2.958v.897c0 .134-.22 6.094-.66 17.803-.134 2.287-.11 3.037 0 4.04a3.26 3.26 0 0 0 1.437 2.187h2.195s-1.805-1.283-1.948-2.19c-.168-1.048-.13-1.076-.13-2.777 0-.853 0-1.48.044-1.883l.616-16.355 10.24 23.435h3.359c-1.685-1.435-.47-3.965-.47-3.965l8.276-20.884.417 15.824s.154 3.57.284 4.482c.151 1.064.884 3.177 2.079 4.34h4.272a9.33 9.33 0 0 1-2.739-6.268z"></path></g><g><path d="M88.515 5.515c1.986 2.517 3.003 5.65 3.003 9.357 0 6.046-2.74 13.28-9.665 13.236h-6.354V1.678h4.676c3.574.002 6.354 1.281 8.34 3.837zm3.133 19.683c2.427-2.602 3.618-6.046 3.629-10.326 0-4.413-1.455-7.898-4.28-10.414C88.173 1.94 84.554.66 80.185.66h-9.178v.267h.222c.229.481.335 1.012.308 1.544.153 1.436.226 2.88.22 4.324V22.99c0 3.221-.185 5.162-.528 5.871h-.222v.264h10.846c4.105 0 7.37-1.325 9.795-3.927z"></path></g><g><path d="M111.785 18.799h-9.709l4.636-13.592zm-12.937 4.9c-.838 2.469-1.544 4.1-2.12 4.895l-.089.044-.089.09c0 .044-.044.089-.085.133l-.178.041v.223h3.396v-.223l-.22-.041a.164.164 0 0 1-.044-.133v-.179c0-.527.223-1.63.706-3.307.263-1.068.794-2.913 1.633-5.519h10.37c.133.442.352 1.062.664 1.812.216.474.407.96.572 1.455.53 1.458.883 2.56 1.102 3.31.25.712.398 1.455.442 2.208v.22c0 .044 0 .089-.045.089l-.263.085v.223h5.693v-.223l-.178-.041-.13-.133-.134-.179c-.571-.75-1.191-2.115-1.94-4.057L108.378 0h-1.325z"></path></g><g><path d="M123.474.928V.66h17.21v2.252h-.664v-.311c-.13-.66-2.557-1.027-7.19-1.027h-4.81V14.52h1.674c1.9 0 3.4-.045 4.591-.09 1.986-.178 2.955-.342 2.955-.575l-.041-.085h.705v2.557h-.705l.041-.089c.134-.308-.794-.53-2.825-.616-1.102-.09-2.69-.134-4.72-.134h-1.675v12.709h5.074a46.434 46.434 0 0 0 5.382-.264c1.458-.219 2.164-.53 2.03-.969l-.044-.089h.708v.09c-.178 1.026-.311 1.673-.342 2.054v.089h-17.354v-.247h.219c.342-.397.53-2.338.53-5.871V6.796c0-3.003-.133-4.855-.441-5.605a1.635 1.635 0 0 0-.09-.263z"></path></g><g><path d="M234.474.928V.66h17.21v2.252h-.664v-.311c-.13-.66-2.557-1.027-7.19-1.027h-4.793V14.52h1.678c1.897 0 3.4-.045 4.591-.09 1.986-.178 2.955-.342 2.955-.575l-.045-.085h.709v2.557h-.709l.045-.089c.133-.308-.795-.53-2.825-.616-1.102-.09-2.69-.134-4.72-.134h-1.678v12.709h5.077a46.474 46.474 0 0 0 5.382-.264c1.458-.219 2.163-.53 2.03-.969l-.045-.089h.706v.09c-.175 1.026-.309 1.673-.343 2.054v.089h-17.371v-.247h.219c.342-.397.53-2.338.53-5.871V6.796c0-3.003-.133-4.855-.441-5.605a1.625 1.625 0 0 0-.089-.263z"></path></g><g><path d="M188.615 21.538V.654h2.865v19.809a8.56 8.56 0 0 0 1.027 3.766c.428.759.964 1.45 1.592 2.054a7.927 7.927 0 0 0 2.246 1.554c.726.357 1.52.553 2.328.576h5.65V.66h2.865v28.683h-8.505l-1.677-.117c-2.664-.347-4.648-1.124-5.954-2.331-1.305-1.208-2.118-2.994-2.437-5.358z"></path></g><g><path d="M22.71 21.538V.654h2.866v19.809c.049 1.317.4 2.606 1.027 3.766.427.759.964 1.45 1.592 2.054a7.926 7.926 0 0 0 2.245 1.554 5.636 5.636 0 0 0 2.335.579h5.65V.661h2.865v28.683h-8.511l-1.678-.117c-2.663-.347-4.648-1.124-5.953-2.331-1.306-1.208-2.118-2.994-2.438-5.358z"></path></g></g></g>
+        </svg>
+      </a>
+    </div>
+  </div>
+  {% render 'mini-cart' %}
+
+  <div class="mobile-menu">
+    <div class="menu-overlay"></div>
+    <div class="mob-menu-inner">
+      <div class="close-menu">
+        {% render 'icon-list', icon_type: 'close-menu' %}
+      </div>
+      <div class="cm-menu-inner">
+        <div class="cm-menu-inner-sl">
+          <div class="menu-controller">
+            <a href="{{ routes.search_url }}" class="btn-bg-border">
+              <span>search</span>
+              {% render 'icon-list', icon_type: 'search' %}
+            </a>
+            <a href="{{ routes.account_url }}" class="btn-bg-border">
+              <span>my account</span>
+              {% render 'icon-list', icon_type: 'my-account' %}
+            </a>
+            <a href="{{ routes.collections_url }}" class="btn-bg-border">
+              <span>My Wishlist</span>
+              {% render 'icon-list', icon_type: 'my-wishlist' %}
+            </a>
+            <a href="{{ routes.cart_url }}" class="btn-bg-border">
+              <span>my shopping bag</span>
+              {% render 'icon-list', icon_type: 'my-bag' %}
+            </a>
+          </div>
+          <div class="cm-mob-menu">
+            <ul>
+              {% if section.settings.mobile_menu != blank %}
+                {% for menu in section.settings.mobile_menu.links %}
+                  <li>
+                    <a href="{{ menu.url }}">
+                      <span>{{ menu.title }}</span>
+                    </a>
+                    {% if menu.title == 'clothing' %}
+                      {% assign menu_title = menu.title | handle %}
+                      {% for block in section.blocks %}
+                        {% assign block_title = block.settings.mega_title | handle %}
+                        {% if menu_title == block_title %}
+                          <li class="has-children">
+                            <a href="#" class="acnav__label">
+                              <span>{{ menu.title }}</span>
+                              {% render 'icon-list', icon_type: 'clothing' %}
+                            </a>
+                            <div class="mob-sub-menu acnav__list">
+                              <div class="cm-menu-mob-inner">
+                                <a href="#" class="back-menu">
+                                  <h4>
+                                    {% render 'icon-list', icon_type: 'back-menu' %}
+                                    <span>{{ menu.title }}</span>
+                                  </h4>
+                                </a>
+
+                                <div class="menu-list">
+                                  {% if block.settings.menu_first != blank %}
+                                    <div class="menu-items main-link">
+                                      <ul>
+                                        {% for links in block.settings.menu_first.links %}
+                                          <li>
+                                            <a href="{{ links.url }}">{{ links.title }}</a>
+                                          </li>
+                                        {% endfor %}
+                                      </ul>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if block.settings.menu_second != blank %}
+                                    {% for links in block.settings.menu_second.links %}
+                                      <div class="menu-items">
+                                        <h4>
+                                          <span>{{ block.settings.menu_second.title }}</span>
+                                        </h4>
+                                        <ul>
+                                          {% for links in links.links %}
+                                            <li>
+                                              <a href="{{ links.url }}">{{ links.title }}</a>
+                                            </li>
+                                          {% endfor %}
+                                        </ul>
+                                      </div>
+                                    {% endfor %}
+                                  {% endif %}
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </div>
+
+          <div class="menu-social-media">
+            <ul>
+              <li>
+                <a href="#">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 13 13">
+                    <g><g><g><g><path d="M11.976 9.248a2.265 2.265 0 0 1-2.263 2.263H4.131A2.265 2.265 0 0 1 1.87 9.248V3.667A2.265 2.265 0 0 1 4.13 1.404h5.582a2.265 2.265 0 0 1 2.263 2.263zM4.131.348A3.324 3.324 0 0 0 .812 3.667v5.581c0 1.83 1.49 3.32 3.32 3.32h5.581c1.83 0 3.32-1.49 3.32-3.32V3.667c0-1.83-1.49-3.32-3.32-3.32z"></path></g></g><g><g><path d="M6.923 8.373A1.916 1.916 0 0 1 5.01 6.459c0-1.057.858-1.915 1.914-1.915a1.916 1.916 0 0 1 0 3.829zm0-4.885a2.974 2.974 0 0 0-2.97 2.97 2.974 2.974 0 0 0 2.97 2.971 2.974 2.974 0 0 0 2.971-2.97 2.974 2.974 0 0 0-2.97-2.97z"></path></g></g><g><g><path d="M9.313 3.318a.75.75 0 1 1 1.498 0 .75.75 0 0 1-1.498 0z"></path></g></g></g></g>
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a href="#">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="25" viewBox="0 0 7 14">
+                    <g><g><path d="M4.154 4.864V3.606c0-.474.313-.585.534-.585h1.355V.94L4.178.934c-2.072 0-2.546 1.552-2.546 2.543v1.387H.436v2.144h1.198v6.065h2.523V7.008h1.7l.22-2.144z"></path></g></g>
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a href="#">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="19" height="25" viewBox="0 0 10 14">
+                    <g><g><path d="M5.447.934C2.135.934.465 3.309.465 5.288c0 1.199.454 2.266 1.427 2.663.16.066.302.002.349-.173.033-.123.107-.43.142-.56.046-.176.029-.235-.1-.389C2 6.498 1.82 6.07 1.82 5.462c0-1.76 1.32-3.339 3.433-3.339 1.873 0 2.9 1.144 2.9 2.672 0 2.01-.89 3.707-2.21 3.707-.73 0-1.276-.604-1.1-1.343.21-.883.614-1.835.614-2.474 0-.57-.307-1.047-.939-1.047-.746 0-1.343.77-1.343 1.804 0 .659.221 1.104.221 1.104l-.897 3.8c-.266 1.128-.04 2.509-.02 2.65.01.083.118.102.164.039.068-.09.957-1.186 1.258-2.281.086-.31.49-1.916.49-1.916.241.463.95.869 1.703.869 2.241 0 3.762-2.044 3.762-4.776C9.86 2.859 8.107.934 5.447.934z"></path></g></g>
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+  $(document).ready(function () {
+    let compareList = JSON.parse(localStorage.getItem('compareList')) || [];
+    $('#compare-count').text(compareList.length);
+  });
+  $('body').on('click', '.compare_button', function () {
+    console.log(compareList);
+  });
+</script>
 {% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    {
+      "type": "text",
+      "id": "announcement-bar",
+      "label": "Announcement",
+      "default": "Banner message goes here!"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "main menu"
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "mobile main menu"
+    },
+    {
+      "type": "html",
+      "id": "header-logo-2",
+      "label": "Logo-brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "header_logo",
+      "label": "Logo-Brand Image"
+    },
+    {
+      "type": "text",
+      "id": "instagram",
+      "label": "Follow us"
+    },
+    {
+      "type": "checkbox",
+      "id": "countdown",
+      "label": "Countdown Timer",
+      "default": false
+    },
+    {
+      "type": "richtext",
+      "id": "ctdn_headline",
+      "label": "Headline for countdown"
+    },
+    {
+      "type": "range",
+      "id": "ctdn_year",
+      "min": 2025,
+      "max": 2030,
+      "step": 1,
+      "default": 2025,
+      "label": " Select a year "
+    },
+    {
+      "type": "range",
+      "id": "ctdn_month",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 1,
+      "label": " Select a month "
+    },
+    {
+      "type": "range",
+      "id": "ctdn_date",
+      "min": 1,
+      "max": 31,
+      "step": 1,
+      "default": 20,
+      "label": " Select a date "
+    },
+    {
+      "type": "text",
+      "id": "ctdn-date",
+      "label": "Enter a date to start the timer",
+      "info": "Format: dd/mm/yyyy",
+      "default": " 20/01/2025 "
+    }
+  ],
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "mega_title",
+          "label": "Title"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_first",
+          "label": "Left Menu Col-1"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_second",
+          "label": "Left Menu Col-2"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_third",
+          "label": "Left Menu Col-3"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_forth",
+          "label": "Left Menu Col-4"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_fifth",
+          "label": "Left Menu Col-5"
+        },
+        {
+          "type": "collection_list",
+          "id": "mega_collection",
+          "label": "Collection",
+          "limit": 2
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Header"
+    }
+  ]
+}
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

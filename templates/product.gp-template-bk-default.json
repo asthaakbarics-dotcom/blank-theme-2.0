@@ -1,0 +1,161 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "order": [
+    "main",
+    "product_recommendation_gPAjyE",
+    "recently_viewed_qgz89p",
+    "new_arrival_HKpqaQ",
+    "shop_insta_nec8nw"
+  ],
+  "sections": {
+    "main": {
+      "block_order": [
+        "product_title_kdGdKg",
+        "price_cnXjqn",
+        "discount_NmLiET",
+        "cart_button_gCjwGx",
+        "advance_products_4kjxh7"
+      ],
+      "blocks": {
+        "advance_products_4kjxh7": {
+          "settings": {
+            "add-on": "{{ product.metafields.custom.add_on_products.value }}"
+          },
+          "type": "advance_products"
+        },
+        "cart_button_gCjwGx": {
+          "settings": {},
+          "type": "cart_button"
+        },
+        "discount_NmLiET": {
+          "settings": {},
+          "type": "discount"
+        },
+        "price_cnXjqn": {
+          "settings": {},
+          "type": "price"
+        },
+        "product_title_kdGdKg": {
+          "settings": {},
+          "type": "product_title"
+        }
+      },
+      "custom_css": [
+        "h2 {font-weight: 700;}"
+      ],
+      "settings": {
+        "details-header": "Description/ Details/ Returns{{ product.metafields.custom.test_bundle.value.title | metafield_text }}",
+        "discount": true,
+        "discount_option": "Color",
+        "discount_text": "SAVE [discount]%",
+        "image_group": true
+      },
+      "type": "main-product"
+    },
+    "new_arrival_HKpqaQ": {
+      "block_order": [
+        "new_arrival_X6XkEY",
+        "new_arrival_TWDqX6",
+        "new_arrival_wGgUi9"
+      ],
+      "blocks": {
+        "new_arrival_TWDqX6": {
+          "settings": {
+            "button_text": "Shop Now",
+            "product": "bailey-pants-in-sage-1"
+          },
+          "type": "new_arrival"
+        },
+        "new_arrival_X6XkEY": {
+          "settings": {
+            "button_text": "",
+            "product": "bailey-pants-in-sage"
+          },
+          "type": "new_arrival"
+        },
+        "new_arrival_wGgUi9": {
+          "settings": {
+            "button_text": "Shop now",
+            "product": "jeans-short"
+          },
+          "type": "new_arrival"
+        }
+      },
+      "custom_css": [
+        ".new-arrivals {background-color: var(--Taro-Purple); padding: 78px 0;}",
+        ".new-ar-product .cm-ar-pr {width: 100%; padding: 0 13px;}"
+      ],
+      "settings": {
+        "end_time": "16/04/25 12:27 PM",
+        "section_header": "Complete The Look",
+        "start_time": "16/04/25 12:20 PM"
+      },
+      "type": "new-arrival"
+    },
+    "product_recommendation_gPAjyE": {
+      "settings": {
+        "button": "Product Recommendation",
+        "title": "Product Recommendation"
+      },
+      "type": "product-recommendation"
+    },
+    "recently_viewed_qgz89p": {
+      "settings": {
+        "recent-button": "Visit again",
+        "recent-title": "Recently Viewed",
+        "recently-viewed": true
+      },
+      "type": "recently-viewed"
+    },
+    "shop_insta_nec8nw": {
+      "block_order": [
+        "shop_instagram_CKqY6H",
+        "shop_instagram_iF6cDA",
+        "shop_instagram_Kr4pRN",
+        "shop_instagram_M4hBxU"
+      ],
+      "blocks": {
+        "shop_instagram_CKqY6H": {
+          "settings": {
+            "button_look": "See it on Insta",
+            "image": "shopify://shop_images/insta-img-8.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_Kr4pRN": {
+          "settings": {
+            "button_look": "See it on Insta",
+            "image": "shopify://shop_images/ab-img-4_e3ad0312-7f0f-4712-8fe0-e4ab0cf91eab.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_M4hBxU": {
+          "settings": {
+            "button_look": "See it on Insta",
+            "image": "shopify://shop_images/insta-img-4.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_iF6cDA": {
+          "settings": {
+            "button_look": "See It On Insta",
+            "image": "shopify://shop_images/insta-img-2.png"
+          },
+          "type": "shop_instagram"
+        }
+      },
+      "settings": {
+        "title": "Styled By You"
+      },
+      "type": "shop-insta"
+    }
+  }
+}

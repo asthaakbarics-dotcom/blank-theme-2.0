@@ -1,12 +1,30 @@
+{% if blog.articles_count > 0 %}
+  <div class="container">
+    <h2>{{ blog.title }}</h2>
+    <div class="wrap flex">
+       {% for blog in blog.articles limit:3 %} <!-- pagination - limit settings -->
+        <div class="blog-item">
+          <a href="{{ blog.url }}">
+            <img src="{{ blog.image | image_url}}" width="auto" height="auto">
+            <h6 class="title">{{ blog.title }}</h6>
+            <span class="date">{{ blog.created_at | date: '%b %d, %y' }}</span>
+            <div class="content">{{ blog.content | truncatewords: 25 }}</div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="container">
+    <h2>Not any blogs created.</h2>
+  </div>
+{% endif %}
+
 {% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
+{
+  "name": "Blog",
+  "tag": "section",
+  "class": "section-blog",
+  "settings": [],
+}
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

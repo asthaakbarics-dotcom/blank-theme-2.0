@@ -1,0 +1,149 @@
+<section class="reward-section section-space">
+  <div class="container">
+    <div class="reward-wrapper">
+      <div class="reward-left">
+        <div class="cm-reward-login">
+          {% if section.settings.reward_title != blank %}
+            <h1>{{ section.settings.reward_title }}</h1>
+            <h4>
+              {{ section.settings.description_reward }}
+            </h4>
+            <a href="{{ section.settings.linktobutton }}" class="btn-bg-border">
+              <span>{{ section.settings.login }}</span>
+              {% render 'icon-list', icon_type: 'reward-login' %}
+            </a>
+          {% endif %}
+        </div>
+        <div class="log-in-steps">
+          <div class="cm-st-block">
+            {% render 'icon-list', icon_type: 'reward-login-step' %}
+            <div class="sh1">Log in to start Earning points</div>
+          </div>
+          <div class="cm-st-block">
+            {% render 'icon-list', icon_type: 'reward-login-step' %}
+            <div class="sh1">earn points from Your purchases</div>
+          </div>
+          <div class="cm-st-block">
+            {% render 'icon-list', icon_type: 'reward-login-step' %}
+            <div class="sh1">Receive all the exclusive perks.</div>
+          </div>
+          <a href="#" class="btn-bg-border desk-btn">
+            <span>Get the details</span>
+            {% render 'icon-list', icon_type: 'desk-btn' %}
+          </a>
+          {% if section.settings.join_button != blank %}
+            <a href="{{ section.settings.linktobutton_ }}" class="btn-bg-border mob-btn">
+              <span>{{ section.settings.join_button }}</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="reeward-right">
+        <div class="reward-circle">
+          <img class="smile-image" src="{{ section.settings.smiley | image_url }}" alt="Smile Image">
+          <img class="reward-circle-img" src="{{ section.settings.circle | image_url }}" alt="Circle">
+        </div>
+        <img
+          class="desk-img motion-reduce"
+          src="{{ section.settings.reward_image | image_url }}"
+          alt="reward image"
+          height="415"
+        >
+        {% if section.settings.reward_image == blank %}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {% endif %}
+        <img class="mob-img" src="{{ section.settings.reward_mob_image | image_url }}" alt="reward image">
+        {% if section.settings.reward_image == blank %}
+          {{ 'product-2' | placeholder_svg_tag }}
+        {% endif %}
+        <div class="join-club-btn-ho">
+          <a href="#" class="btn-bg-border cursor-in">
+            <span>{{ section.settings.join_club }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Reward",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "reward_image",
+      "label": "Reward Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "reward_mob_image",
+      "label": "Reward Mobile Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "smiley",
+      "label": "smiley image"
+    },
+    {
+      "type": "image_picker",
+      "id": "circle",
+      "label": "smiley circle"
+    },
+    {
+      "type": "richtext",
+      "id": "reward_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "description_reward",
+      "label": "Describe"
+    },
+    {
+      "type": "text",
+      "id": "login",
+      "label": "Button_1"
+    },
+    {
+      "type": "richtext",
+      "id": "linktobutton",
+      "label": "Button_link"
+    },
+    {
+      "type": "text",
+      "id": "join_button",
+      "label": "Button_2"
+    },
+    {
+      "type": "richtext",
+      "id": "linktobutton_",
+      "label": "Button_link_1"
+    },
+    {
+      "type": "text",
+      "id": "join_club",
+      "label":"Club Button"
+    },
+    {
+      "type":"color_scheme",
+      "id": "button-color",
+      "label": "Color schemes for the button"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reward",
+      "settings": {
+        "reward_image":"",
+        "smiley":"",
+        "circle": "",
+        "reward_title":"<p>Sundea Muse Rewards</p>",
+        "description_reward":"",
+        "login":"Log In"
+      }
+    }
+  ]
+}
+{% endschema %}

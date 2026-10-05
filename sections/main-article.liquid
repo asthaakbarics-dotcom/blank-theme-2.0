@@ -1,12 +1,124 @@
+<div class="wrapper">
+  <section class="about-us-wrapper content-image-wrapper journal-post">
+    <div class="container">
+      <div class="cm-cms-content">
+        <div class="cm-cms-left">
+          <div class="cm-sm-img desh-hide">
+            <img src="{{ article.image | image_url }}" alt="About image">
+          </div>
+          <div class="cms-title"></div>
+          <div class="cm-cms-des journal-post-content">
+            <div class="journal-post-title">
+              <div class="sh1">Created At: {{ article.created_at | date: '%a, %b %d, %y' }}</div>
+              <h1>{{ article.title }}</h1>
+            </div>
+            <h4>
+            {{ article.content }}
+            </h4>
+            <div class="post-social-media">
+              <div class="sh1">SHARE POST</div>
+              <ul>
+                <li>
+                  <a href="">
+                    {% render 'icon-list', icon_type: 'instagram' %}
+                  </a>
+                </li>
+                <li>
+                  <a href="#">
+                    {% render 'icon-list', icon_type: 'facebook' %}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        {% if section.settings.product != blank %}
+          <div class="cm-cms-right">
+            {% for product in section.settings.product %}
+              <div class="cm-cms-images mob-hide">
+                <img src="{{ product.featured_image | image_url }}" alt="About image">
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="new-comments">
+      {% if article.comments != blank %}
+        <h2>Comments:</h2>
+        {% for comment in article.comments %}
+          <div class="comment">
+            <h6>{{ comment.author }}</h6>
+            <span>{{ comment.email }}</span>
+            <p>{{- comment.content }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="comment">
+          <h6>{{ 'comments.error.no_comments' | t }}</h6>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if article.comments_enabled? %}
+       {% form 'new_comment', article, class: 'new-comment' %}
+                <div class="field">
+                  <input
+                    type="text"
+                    name="comment[author]"
+                    value="{{ form.author }}"
+                    placeholder="{{ "comments.placeholder.author" | t}}"
+                  >
+                  <span class="error">{{ 'comments.error.author' | t }}</span>
+                </div>
+                <div class="field">
+                  <input
+                    type="email"
+                    name="comment[email]"
+                    value="{{ form.email }}"
+                    placeholder="{{'comments.placeholder.email' | t }}"
+                  >
+                  <span class="error">{{ 'comments.error.email' | t }}</span>
+                </div>
+                <div class="field">
+                  <textarea
+                    type="text"
+                    name="comment[body]"
+                    placeholder="{{ 'comments.placeholder.comment' | t }}"
+                  >{{ form.body }}</textarea>
+                  <span class="error">{{ 'comments.error.comment' | t }}</span>
+                </div>
+                <button type="submit" class="btn" data-action="{{ article.comment_post_url }}">
+                  Submit
+                </button>
+              {% endform %}
+            {% endif %}
+
+    <div class="container">
+      <div class="page-change-btn">
+        <div class="page-arrow-btn back-btn">
+          <a href="/pages/blogs/">
+            {% render 'icon-list', icon_type: 'back-arrow' %}
+            <span>back to all posts</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 {% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
+{
+  "name": "Article",
+  "tag": "section",
+  "class": "section-article",
+  "settings": [
+    {
+      "type": "product_list",
+      "id": "product",
+      "label": "Image"
+    }
+  ]
+}
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

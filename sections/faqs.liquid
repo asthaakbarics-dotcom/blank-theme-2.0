@@ -1,0 +1,143 @@
+<section class="page-banner">
+  {% if section.settings['banner-image'] != blank %}
+    <div class="banner-img">
+      <img class="desk" src="{{section.settings.banner-image | image_url}}" alt="collection Banner">
+      <img class="mob" src="{{section.settings.banner-image | image_url}}" alt="collection Banner">
+      <div class="page-banner-label">
+        <div class="sh1">{{ section.settings.title }}</div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<section class="faq-section">
+  {% if section.settings.header != blank %}
+    <div class="faq-section-title">
+      {{ section.settings.header }}
+    </div>
+  {% endif %}
+  {% if section.blocks != blank %}
+    {% for block in section.blocks %}
+      {% if block.type == 'accordion' %}
+        <div class="accordion">
+          <h4 class="accordion__title">
+            {{ block.settings.acc_out_title }}
+            <i class="accordion__icon">
+              <div class="line-01"></div>
+              <div class="line-02"></div>
+            </i>
+          </h4>
+          <div class="accordion__content">
+            {{ block.settings.content }}
+            {% assign outtitle = block.settings.acc_out_title | handle %}
+            {% for innerblock in section.blocks %}
+              {% if innerblock.type == 'accordion_inner' %}
+                {% assign intitle = innerblock.settings.acc_title | handle %}
+                {% if intitle == outtitle %}
+                  <div class="accordion accordion--nested">
+                    <h4 class="accordion__title">
+                      {{ innerblock.settings.acc_in_title }}
+                      <i class="accordion__icon">
+                        <div class="line-01"></div>
+                        <div class="line-02"></div>
+                      </i>
+                    </h4>
+                    <div class="accordion__content">
+                      {{ innerblock.settings.acc_content }}
+                    </div>
+                    <div class="accordion__content">
+                      {{ innerblock.settings.acc_content }}
+                    </div>
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "FAQs",
+  "class": "section-faq",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner-image",
+      "label": "Select Banner Image here"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Banner Label"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "header",
+      "label": "Heading"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "Accordion",
+      "type": "accordion",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "acc_out_title",
+          "label": "Accordion Title"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Accordion Content"
+        }
+      ]
+    },
+    {
+      "name": "Accordion_Inner",
+      "type": "accordion_inner",
+      "settings": [
+        {
+          "type": "text",
+          "id": "acc_title",
+          "label": "Title"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "acc_in_title",
+          "label": "Accordion Inner Title"
+        },
+        {
+          "type": "richtext",
+          "id": "acc_content",
+          "label": "Accordion Content"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQs",
+      "blocks": [
+        {
+          "type": "accordion",
+          "settings": {
+            "acc_out_title": ""
+          }
+        },
+        {
+          "type": "accordion_inner",
+          "settings": {
+            "acc_in_title": "",
+            "acc_content": ""
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

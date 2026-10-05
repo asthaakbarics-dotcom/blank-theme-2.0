@@ -24,7 +24,7 @@
                 <h2 class="account-title">{{ 'customer.order.title' | t: name: order.name }}
                   <span class="text-left">Order Placed on {{ 'customer.order.date' | t: date: order.created_at | date: "%d %B, %Y %I:%M %p" }}</span>
                 </h2>
-
+                {{ order.item_count }}
                 {% if order.cancelled %}
                 <div class="errors">
                   {% assign cancelled_at = order.cancelled_at | date: "%d %B, %Y %I:%M %p" %}

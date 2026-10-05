@@ -1,0 +1,35 @@
+<div class="wrapper">
+  <section class="page-site-content terms-condition">
+    <div class="container">
+      <div class="page-site-content-inner">
+        <div class="page-site-title">
+          <h1>{{ section.settings.heading }}</h1>
+          <div class="sut-bottom-tab-inner">
+            <div class="sut-bottom-content">
+              <div class="sut-content-main sut-content-main-change">{{ shop.policies }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Terms and Condition",
+  "class": "section-terms",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Header"
+    },
+  ],
+  "presets": [
+    {
+      "name": "Terms and Condition"
+    }
+  ]
+}
+{% endschema %}

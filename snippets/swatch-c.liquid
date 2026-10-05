@@ -1,0 +1,71 @@
+{% for option in product.options_with_values %}
+  {% assign swatch = option.name | downcase %}
+  {% if swatch == 'color' %}
+    <h4>Colour</h4>
+    <div class="pdp-{{ swatch }}-selector variant-part">
+      <ul>
+        {% for value in option.values %}
+          <li>
+            {%- for option in product.options_with_values -%}
+              
+                <input
+                  id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 -}}"
+                  type="radio"
+                  name="{{ option.name }}-{{ option.position }}"
+                  value="{{ value | escape }}"
+                  {% if value.selected %}
+                    checked
+                  {% endif %}
+                  {% unless value.available %}
+                    class="disabled"
+                  {% endunless %}
+                  data-product-url="{{ value.product_url }}"
+                  data-option-value-id="{{ value.id }}"
+                >
+                <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 -}}">
+                  {{ value }}
+                </label>
+              {%- endfor -%}
+           </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="{% if swatch != 'size' %}pdp-{{ swatch }}-selector{% endif %} variant-part">
+      {% if swatch == 'size' %}
+        <div class="size_title">
+          <h4>{{ option.name }}</h4>
+        </div>
+      {% else %}
+        <h4>{{ option.name }}</h4>
+      {% endif %}
+      <div class="pdp-size-selector">
+        <ul>
+         {%- for option in product.options_with_values -%}
+          {% for value in option.values %}
+            <li>
+              <input
+                id="{{ section.id }}-{{ option.position }}-{{ forloop.index0 -}}"
+                type="radio"
+                name="{{ option.name }}-{{ option.position }}"
+                value="{{ option_value | escape }}"
+                {% if option_value.selected %}
+                  checked
+                {% endif %}
+                {% unless option_value.available %}
+                  class="disabled"
+                {% endunless %}
+                data-product-url="{{ option_value.product_url }}"
+                data-option-value-id="{{ option_value.id }}"
+               >
+               <label for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 -}}">
+                   {{ option_value -}}
+              </label>
+            </li>
+            {%- endfor -%}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+{% endfor %}

@@ -1,0 +1,25 @@
+<section class="section-space">
+  {% content_for 'blocks' %}
+</section>
+{% schema %}
+  {
+    "name": "Theme Block- Closest",
+    "blocks": [
+      {
+        "type": "@theme"
+      }
+    ],
+    "settings": [
+      {
+        "type": "product",
+        "id": "featured-product",
+        "label": "Featured Product"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Closest Example - theme blocks"
+      }
+    ]
+  }
+{% endschema %}

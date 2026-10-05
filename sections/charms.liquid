@@ -1,0 +1,1112 @@
+{% comment %} <html>
+  <head>
+    <meta charset="utf-8" />
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/konva@10.3.0/+esm"
+      defer
+    ></script>
+    <style>
+      footer{
+        display: none !important;
+      }
+      .visualiser_container {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        padding: 30px;
+      }
+
+      #bracelet_canvas {
+        width: 100%;
+        height: 330px;
+        border: 1px solid #ccc;
+        background: #fbfbfb;
+      }
+
+      #sc_left_list {
+        list-style: none;
+        padding: 0;
+      }
+
+      #sc_left_list li {
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-bottom: 6px;
+        cursor: grab;
+        border-radius: 6px;
+        background: #fff;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #sc_left_list li:hover {
+        background: #f3f7ff;
+      }
+
+      #sc_selected_list {
+        list-style: none;
+        padding: 0;
+      }
+
+      #sc_selected_list li {
+        background: #f8f8f8;
+        border: 1px solid #dcdcdc;
+        padding: 7px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+      }
+
+      /* visual hint for potential swap target via CSS (not required but helpful) */
+      .swap-target {
+        box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.06) inset;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="visualiser_container">
+      <div class="builder_left">
+        <h2>Build your jewellery</h2>
+        <br />
+        <br />
+        <label>Product Type</label>
+        <select id="sc_product_type">
+          <option value="necklace">Necklace</option>
+          <option value="bracelet" selected>Bracelet</option>
+          <option value="anklet">Anklet</option>
+        </select>
+        <br />
+        <br />
+        <label>Chain Length</label>
+        <select id="sc_chain_length">
+          <option value="35cm">35cm</option>
+          <option value="40cm">40cm</option>
+          <option value="45cm">45cm</option>
+        </select>
+        <br />
+        <br />
+        <h3>Charms</h3> 
+        <ul id="sc_left_list"></ul>
+      </div>
+
+      <div class="builder_center">
+        <div id="sc_canvas_wrapper">
+          <div id="bracelet_canvas" tabindex="0"></div>
+        </div>
+      </div>
+
+      <div class="builder_right">
+        <h3>Selected Charms</h3>
+        <ul id="sc_selected_list"></ul>
+      </div>
+    </div>
+
+    <script>
+      const SC_CHARMS = [
+        {
+          id: "snake",
+          label: "Snake Charm",
+          price: 20,
+          image:
+            "https://cdn.shopify.com/s/files/1/0766/3953/5391/files/snake.webp?v=1781785574",
+        },
+        {
+          id: "star",
+          label: "Star Charm",
+          price: 18,
+          image:
+            "https://cdn.shopify.com/s/files/1/0766/3953/5391/files/aquamarine.webp?v=1781785616",
+        },
+        {
+          id: "diamond",
+          label: "Diamond Charm",
+          price: 40,
+          image:
+            "https://cdn.shopify.com/s/files/1/0766/3953/5391/files/heart.webp?v=1781785654",
+        },
+        {
+          id: "martini",
+          label: "Martini Charm",
+          price: 40,
+          image:
+            "https://cdn.shopify.com/s/files/1/0766/3953/5391/files/martini.webp?v=1781785705",
+        },
+      ];
+
+      class CharmBuilder {
+        constructor() {
+          this.stage = new Konva.Stage({
+            container: "bracelet_canvas",
+            width: 800,
+            height: 800,
+          });
+
+          this.curveLayer = new Konva.Layer();
+          this.mainLayer = new Konva.Layer();
+          this.stage.add(this.curveLayer);
+          this.stage.add(this.mainLayer);
+          this.nodes = [];
+
+          // threshold (pixels) for allowing a drop to count as 'on chain'
+          this.dropThreshold = 60;
+
+          // swapping state
+          this._draggingNode = null;
+          this._swapTarget = null;
+          this.renderCurve();
+          this.renderCharmButtons();
+          this.setupDragDrop();
+          window.addEventListener("resize", () => this.redrawResponsive());
+        }
+
+        // DRAW CURVE
+        drawCurve() {
+          this.curveLayer.destroyChildren();
+
+          // Circle
+          const circle = new Konva.Circle({
+            x: this.stage.width() / 2,
+            y: 170,
+            radius: 120,
+            stroke: "#ddd",
+            strokeWidth: 0,
+          });
+
+          this.curveLayer.add(circle);
+          this.curveLayer.draw();
+
+          // Necklace Image
+          Konva.Image.fromURL(
+            "https://www.astridandmiyu.com/cdn/shop/files/necklace-Soho-new-clasp_gg_1_1da3800b-a284-4fd9N-9a69-59ce5c91aa32.jpg",
+            (img) => {
+              img.setAttrs({
+                x: 0,
+                y: 0,
+                width: 700,
+                height: 700,
+                listening: false,
+              });
+
+              this.curveLayer.add(img);
+              img.moveToTop();
+
+              this.curveLayer.draw();
+            },
+          );
+
+          this.curveLayer.draw();
+        }
+
+        renderCurve() {
+          this.drawCurve();
+        }
+
+        // MATH: POINT ON QUADRATIC CURVE [Used to create the points on the curve]
+        getPointAt(t) {
+          const centerX = 350;
+          const centerY = 350;
+          const radius = 295;
+
+          const angle = t * Math.PI * 2;
+
+          return {
+            x: centerX + radius * Math.cos(angle),
+            y: centerY + radius * Math.sin(angle),
+          };
+        }
+        // MATH: TANGENT VECTOR
+
+        // MATH: ROTATION ANGLE
+        getAngleAt(t) {
+          return t * 360 + 900;
+        }
+
+        /**
+         * Add charm to the Konva layer. Accepts optional options:
+         * { index: <position index to insert into this.nodes>, initialT: <t along curve 0..1> }
+         */
+        addCharm(obj, opts = {}) {
+          Konva.Image.fromURL(obj.image, (node) => {
+            this.mainLayer.add(node);
+
+            node.setAttrs({
+              width: 50,
+              height: 50,
+              draggable: true,
+              offsetX: 25,
+              offsetY: 25,
+            });
+
+            // store charm meta on node
+            node._meta = {
+              id: obj.id,
+              label: obj.label,
+              price: obj.price,
+              src: obj.image,
+            };
+
+            // --- REPLACED: reliable dragmove + dragend for swap using bounding-box collision ---
+            node.on("dragstart", () => {
+              this._draggingNode = node;
+              node.moveToTop();
+              node.to({ scaleX: 1.05, scaleY: 1.05, duration: 0.05 });
+            });
+
+            node.on("dragmove", () => {
+              const pos = this.stage.getPointerPosition();
+              if (!pos) return;
+
+              // compute bounding rect of dragged node in stage coordinates
+              const nodeBox = node.getClientRect({
+                skipStroke: true,
+                skipShadow: true,
+              });
+
+              // look for the first other node whose box overlaps nodeBox
+              let newTarget = null;
+              for (let other of this.nodes) {
+                if (other === node) continue;
+                const otherBox = other.getClientRect({
+                  skipStroke: true,
+                  skipShadow: true,
+                });
+                const overlap =
+                  nodeBox.x < otherBox.x + otherBox.width &&
+                  nodeBox.x + nodeBox.width > otherBox.x &&
+                  nodeBox.y < otherBox.y + otherBox.height &&
+                  nodeBox.y + nodeBox.height > otherBox.y;
+
+                if (overlap) {
+                  newTarget = other;
+                  break;
+                }
+              }
+
+              if (newTarget !== this._swapTarget) {
+                if (this._swapTarget) {
+                  this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                }
+                if (newTarget) {
+                  newTarget.to({ scaleX: 1.15, scaleY: 1.15, duration: 0.12 });
+                }
+                this._swapTarget = newTarget;
+              }
+            });
+
+            node.on("dragend", () => {
+              // if a swap target exists, swap nodes in the array
+              if (this._swapTarget && this._swapTarget !== node) {
+                const i1 = this.nodes.indexOf(node);
+                const i2 = this.nodes.indexOf(this._swapTarget);
+
+                if (i1 !== -1 && i2 !== -1) {
+                  // swap in place
+                  const tmp = this.nodes[i1];
+                  this.nodes[i1] = this.nodes[i2];
+                  this.nodes[i2] = tmp;
+                }
+
+                // clear visual state
+                this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                this._swapTarget = null;
+
+                node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+
+                // animate to new positions
+                this.realign();
+                this._draggingNode = null;
+                return;
+              }
+
+              // fallback: treat as reorder by nearest projection
+              const nearestT = this._findNearestTForPoint({
+                x: node.x(),
+                y: node.y(),
+              });
+              const countWithout = this.nodes.filter((n) => n !== node).length;
+              const newIndex = Math.round(nearestT * countWithout);
+
+              const oldIndex = this.nodes.indexOf(node);
+              if (oldIndex !== -1) this.nodes.splice(oldIndex, 1);
+              this.nodes.splice(Math.max(newIndex, 0), 0, node);
+
+              node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+
+              this.realign();
+
+              this._draggingNode = null;
+              if (this._swapTarget) {
+                this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                this._swapTarget = null;
+              }
+            });
+            // --- END REPLACED SECTION ---
+
+            // right-click remove (optional UX)
+            node.on("dblclick", () => {
+              const idx = this.nodes.indexOf(node);
+              if (idx !== -1) {
+                this.nodes.splice(idx, 1);
+                node.destroy();
+                this.updateRightList();
+                this.realign();
+              }
+            });
+
+            // insert node into nodes array at requested index, or push to end
+            if (typeof opts.index === "number") {
+              this.nodes.splice(opts.index, 0, node);
+            } else {
+              this.nodes.push(node);
+            }
+
+            // if initial position along curve is provided, place node there immediately before realign
+            if (typeof opts.initialT === "number") {
+              const pos = this.getPointAt(opts.initialT);
+              const rot = this.getAngleAt(opts.initialT);
+              node.position({ x: pos.x, y: pos.y });
+              node.rotation(rot);
+            }
+
+            this.updateRightList();
+            this.realign();
+          });
+        }
+
+        // PLACE + ROTATE CHARMS ON CURVE
+        realign() {
+          const count = this.nodes.length;
+          if (count === 0) {
+            this.mainLayer.draw();
+            return;
+          }
+
+          // compute positions then animate (keeps animations smooth for swapped nodes)
+          const positions = this.nodes.map((node, i) => {
+            const t = count === 1 ? 0.5 : i / (count - 1);
+            const pos = this.getPointAt(t);
+            const angle = this.getAngleAt(t);
+            return { node, pos, angle };
+          });
+
+          positions.forEach(({ node, pos, angle }) => {
+            node.to({
+              x: pos.x,
+              y: pos.y,
+              rotation: angle,
+              duration: 0.25,
+              easing: Konva.Easings.EaseInOut,
+            });
+          });
+
+          this.mainLayer.draw();
+          this.updateRightList();
+        }
+
+        updateRightList() {
+          const ul = document.getElementById("sc_selected_list");
+          ul.innerHTML = "";
+
+          this.nodes.forEach((node, index) => {
+            const item = document.createElement("li");
+            const src =
+              node.image() && node.image().src
+                ? node.image().src
+                : (node._meta && node._meta.src) || "";
+            item.innerHTML = `
+        <img src="${src}" width="30" style="margin-right:5px;">
+        ${node._meta ? node._meta.label : "Charm"} #${index + 1}
+      `;
+            ul.appendChild(item);
+          });
+        }
+
+        renderCharmButtons() {
+          const ul = document.getElementById("sc_left_list");
+          ul.innerHTML = "";
+
+          SC_CHARMS.forEach((charm) => {
+            const li = document.createElement("li");
+            li.className = "left-item";
+            li.setAttribute("draggable", "true"); // enable native drag
+            li.dataset.charm = JSON.stringify(charm);
+            li.innerHTML = `<img src="${charm.image}" alt="${charm.label}" width="40" style="border-radius:6px;object-fit:cover;margin-right:8px">${charm.label} +£${charm.price}`;
+            // start dragging from DOM -> set dataTransfer with charm info and a drag image
+            li.addEventListener("dragstart", (ev) => {
+              try {
+                ev.dataTransfer.setData(
+                  "application/json",
+                  JSON.stringify(charm),
+                );
+              } catch (e) {
+                ev.dataTransfer.setData("text/plain", JSON.stringify(charm));
+              }
+              // set a drag image so the cursor shows an image (create temporary img)
+              const dragImg = new Image();
+              dragImg.src = charm.image;
+              // small offset so cursor not centered weirdly
+              ev.dataTransfer.setDragImage(dragImg, 20, 20);
+            });
+
+            // support click to add as fallback (existing behaviour)
+            li.addEventListener("click", () => this.addCharm(charm));
+
+            ul.appendChild(li);
+          });
+        }
+
+        // find nearest t along curve to a point {x,y} by sampling (simple and robust)
+        _findNearestTForPoint(point) {
+          let bestT = 0;
+          let bestD = Infinity;
+          const samples = 200;
+          for (let i = 0; i <= samples; i++) {
+            const t = i / samples;
+            const p = this.getPointAt(t);
+            const dx = p.x - point.x;
+            const dy = p.y - point.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestD) {
+              bestD = d2;
+              bestT = t;
+            }
+          }
+          return bestT;
+        }
+
+        // compute nearest distance (pixels) to curve for a point
+        _distanceToCurve(point) {
+          const bestT = this._findNearestTForPoint(point);
+          const p = this.getPointAt(bestT);
+          const dx = p.x - point.x;
+          const dy = p.y - point.y;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // set up drop listeners on the Konva container element
+        setupDragDrop() {
+          const container = document.getElementById("bracelet_canvas");
+
+          // allow drop
+          container.addEventListener("dragover", (ev) => {
+            ev.preventDefault();
+            // optional: show visual indicator if near curve
+          });
+
+          container.addEventListener("drop", (ev) => {
+            ev.preventDefault();
+
+            // parse charm data
+            let charmData = null;
+            try {
+              const raw =
+                ev.dataTransfer.getData("application/json") ||
+                ev.dataTransfer.getData("text/plain");
+              charmData = raw ? JSON.parse(raw) : null;
+            } catch (e) {
+              console.warn("drop parse error", e);
+            }
+            if (!charmData) return;
+
+            // compute mouse position relative to stage/container
+            const rect = container.getBoundingClientRect();
+            const x = ev.clientX - rect.left;
+            const y = ev.clientY - rect.top;
+
+            // compute distance to chain - only allow drop if close enough to chain
+            const distance = this._distanceToCurve({ x, y });
+            if (distance > this.dropThreshold) {
+              // not close enough to chain - ignore drop
+              // you could add a toast or shake animation here
+              return;
+            }
+            // find best t and compute insertion index based on existing nodes
+            const bestT = this._findNearestTForPoint({ x, y });
+            const count = this.nodes.length;
+            const insertIndex = Math.round(bestT * count);
+
+            // add charm with insertion index and initial t so it appears at drop location before realign runs
+            this.addCharm(charmData, { index: insertIndex, initialT: bestT });
+          });
+
+          // support dropping by clicking + moving cursor (for keyboard accessibility)
+          container.addEventListener("click", (ev) => {
+            // no-op; keep for potential enhancements
+          });
+        }
+
+        redrawResponsive() {
+          // update stage size to parent width to allow responsive behavior
+          const wrapper = document.getElementById("sc_canvas_wrapper");
+          const rect = wrapper.getBoundingClientRect();
+          const newWidth = Math.max(600, rect.width); // keep minimum to avoid collapse
+          this.stage.width(newWidth);
+          this.renderCurve();
+          this.realign();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const APP = new CharmBuilder();
+
+        // when product type changes, redraw curve and reposition charms
+        document
+          .getElementById("sc_product_type")
+          .addEventListener("change", () => {
+            APP.realign();
+          });
+
+        // initial responsive sizing
+        setTimeout(() => APP.redrawResponsive(), 50);
+      });
+    </script>
+  </body>
+</html>
+
+
+{% comment %} <html>
+  <head>
+    <meta charset="utf-8">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/konva@10.3.0/+esm" defer></script>
+    <style>
+      .visualiser_container {
+        display: grid;
+        grid-template-columns: 250px 1fr 230px;
+        gap: 20px;
+        padding: 30px;
+      }
+
+      #bracelet_canvas {
+        width: 100%;
+        height: 330px;
+        border: 1px solid #ccc;
+        background: #fbfbfb;
+      }
+
+      #sc_left_list {
+        list-style: none;
+        padding: 0;
+      }
+
+      #sc_left_list li {
+        border: 1px solid #ddd;
+        padding: 10px;
+        margin-bottom: 6px;
+        cursor: grab;
+        border-radius: 6px;
+        background: #fff;
+        user-select: none;
+        display:flex;
+        align-items:center;
+        gap:8px;
+      }
+
+      #sc_left_list li:hover {
+        background: #f3f7ff;
+      }
+
+      #sc_selected_list {
+        list-style: none;
+        padding: 0;
+      }
+
+      #sc_selected_list li {
+        background: #f8f8f8;
+        border: 1px solid #dcdcdc;
+        padding: 7px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+      }
+
+      .swap-target {
+        box-shadow: 0 0 0 4px rgba(0,0,0,0.06) inset;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="visualiser_container">
+      <div class="builder_left">
+        <h2>Build your jewellery</h2>
+        <br>
+        <br>
+        <label>Product Type</label>
+        <select id="sc_product_type">
+          <option value="necklace">Necklace</option>
+          <option value="bracelet" selected>Bracelet</option>
+          <option value="anklet">Anklet</option>
+        </select>
+        <br>
+        <br>
+        <label>Chain Length</label>
+        <select id="sc_chain_length">
+          <option value="35cm">35cm</option>
+          <option value="40cm">40cm</option>
+          <option value="45cm">45cm</option>
+        </select>
+        <br>
+        <br>
+        <h3>Charms</h3>
+        <ul id="sc_left_list"></ul>
+      </div>
+
+      <div class="builder_center">
+        <div id="sc_canvas_wrapper">
+          <div id="bracelet_canvas" tabindex="0"></div>
+        </div>
+      </div>
+
+      <div class="builder_right">
+        <h3>Selected Charms</h3>
+        <ul id="sc_selected_list"></ul>
+      </div>
+    </div>
+
+    <script>
+      const SC_CHARMS = [
+        {
+          id: 'snake',
+          label: 'Snake Charm',
+          price: 20,
+          image: 'https://cdn.shopify.com/s/files/1/0881/9422/0342/files/snake.webp?v=1765273383',
+        },
+        {
+          id: 'star',
+          label: 'Star Charm',
+          price: 18,
+          image: 'https://cdn.shopify.com/s/files/1/0881/9422/0342/files/aquamarine.webp?v=1765273383',
+        },
+        {
+          id: 'diamond',
+          label: 'Diamond Charm',
+          price: 40,
+          image: 'https://cdn.shopify.com/s/files/1/0881/9422/0342/files/heart.webp?v=1765273383',
+        },
+        {
+          id: 'martini',
+          label: 'Martini Charm',
+          price: 40,
+          image: 'https://cdn.shopify.com/s/files/1/0881/9422/0342/files/martini.webp?v=1765273383',
+        },
+      ];
+
+      class CharmBuilder {
+        constructor() {
+          this.stage = new Konva.Stage({
+            container: 'bracelet_canvas',
+            width: 900,
+            height: 330,
+          });
+
+          this.curveLayer = new Konva.Layer();
+          this.mainLayer = new Konva.Layer();
+          this.stage.add(this.curveLayer);
+          this.stage.add(this.mainLayer);
+          this.nodes = [];
+          this.startX = 180;
+          this.baseY = 200;
+          this.spacing = 90;
+
+          // threshold (pixels) for allowing a drop to count as 'on chain'
+          this.dropThreshold = 60;
+
+          // swapping state
+          this._draggingNode = null;
+          this._swapTarget = null;
+          this.renderCurve();
+          this.renderCharmButtons();
+          this.setupDragDrop();
+          window.addEventListener('resize', () => this.redrawResponsive());
+        }
+
+        // DRAW CURVE
+        drawCurve() {
+          this.curveLayer.destroyChildren();
+
+          const type = document.getElementById('sc_product_type').value;
+          let dipOffset = 150;
+
+          if (type === 'necklace') dipOffset = 250;
+          if (type === 'bracelet') dipOffset = 130;
+          if (type === 'anklet') dipOffset = 100;
+
+          const startX = this.startX - 60;
+          const endX = this.stage.width() - 120;
+
+          const curve = new Konva.Shape({
+            sceneFunc: (ctx) => {
+              ctx.beginPath();
+              ctx.moveTo(startX, this.baseY - 10);
+              ctx.quadraticCurveTo((startX + endX) / 2, this.baseY + dipOffset, endX, this.baseY - 10);
+              ctx.strokeStyle = '#70b62077';
+              ctx.lineWidth = 4;
+              ctx.stroke();
+            },
+          });
+
+          // store curve endpoints & control for use in math functions
+          this._curve = { startX, endX, cx: (startX + endX) / 2, cy: this.baseY + dipOffset, startY: this.baseY - 10 };
+          this.curveLayer.add(curve);
+          this.curveLayer.draw();
+        }
+
+        renderCurve() {
+          this.drawCurve();
+        }
+
+        // MATH: POINT ON QUADRATIC CURVE [Used to create the points on the curve]
+        getPointAt(t) {
+          // uses this._curve computed in drawCurve()
+          const { startX, endX, cx, cy, startY } = this._curve ?? {};
+          if (startX === undefined) return { x: 0, y: 0 };
+          const x = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * cx + t * t * endX;
+          const y = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * cy + t * t * startY;
+          return { x, y };
+        }
+
+        // MATH: TANGENT VECTOR
+        getTangentAt(t) {
+          const { startX, endX, cx, cy, startY } = this._curve ?? {};
+          if (startX === undefined) return { dx: 1, dy: 0 };
+          const dx = 2 * (1 - t) * (cx - startX) + 2 * t * (endX - cx);
+          const dy = 2 * (1 - t) * (cy - startY) + 2 * t * (startY - cy);
+          return { dx, dy };
+        }
+
+        // MATH: ROTATION ANGLE
+        getAngleAt(t) {
+          const { dx, dy } = this.getTangentAt(t);
+          return (Math.atan2(dy, dx) * 180) / Math.PI;
+        }
+
+        /**
+         * Add charm to the Konva layer. Accepts optional options:
+         * { index: <position index to insert into this.nodes>, initialT: <t along curve 0..1> }
+         */
+        addCharm(obj, opts = {}) {
+          Konva.Image.fromURL(obj.image, (node) => {
+            this.mainLayer.add(node);
+
+            node.setAttrs({
+              width: 50,
+              height: 50,
+              draggable: true,
+              offsetX: 25,
+              offsetY: 25,
+            });
+
+            // store charm meta on node
+            node._meta = {
+              id: obj.id,
+              label: obj.label,
+              price: obj.price,
+              src: obj.image,
+            };
+
+            // --- REPLACED: reliable dragmove + dragend for swap using bounding-box collision ---
+            node.on('dragstart', () => {
+              this._draggingNode = node;
+              node.moveToTop();
+              node.to({ scaleX: 1.05, scaleY: 1.05, duration: 0.05 });
+            });
+
+            node.on('dragmove', () => {
+              const pos = this.stage.getPointerPosition();
+              if (!pos) return;
+
+              // compute bounding rect of dragged node in stage coordinates
+              const nodeBox = node.getClientRect({ skipStroke: true, skipShadow: true });
+
+              // look for the first other node whose box overlaps nodeBox
+              let newTarget = null;
+              for (let other of this.nodes) {
+                if (other === node) continue;
+                const otherBox = other.getClientRect({ skipStroke: true, skipShadow: true });
+                const overlap =
+                  nodeBox.x < otherBox.x + otherBox.width &&
+                  nodeBox.x + nodeBox.width > otherBox.x &&
+                  nodeBox.y < otherBox.y + otherBox.height &&
+                  nodeBox.y + nodeBox.height > otherBox.y;
+
+                if (overlap) {
+                  newTarget = other;
+                  break;
+                }
+              }
+
+              if (newTarget !== this._swapTarget) {
+                if (this._swapTarget) {
+                  this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                }
+                if (newTarget) {
+                  newTarget.to({ scaleX: 1.15, scaleY: 1.15, duration: 0.12 });
+                }
+                this._swapTarget = newTarget;
+              }
+            });
+
+            node.on('dragend', () => {
+              // if a swap target exists, swap nodes in the array
+              if (this._swapTarget && this._swapTarget !== node) {
+                const i1 = this.nodes.indexOf(node);
+                const i2 = this.nodes.indexOf(this._swapTarget);
+
+                if (i1 !== -1 && i2 !== -1) {
+                  // swap in place
+                  const tmp = this.nodes[i1];
+                  this.nodes[i1] = this.nodes[i2];
+                  this.nodes[i2] = tmp;
+                }
+
+                // clear visual state
+                this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                this._swapTarget = null;
+
+                node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+
+                // animate to new positions
+                this.realign();
+                this._draggingNode = null;
+                return;
+              }
+
+              // fallback: treat as reorder by nearest projection
+              const nearestT = this._findNearestTForPoint({ x: node.x(), y: node.y() });
+              const countWithout = this.nodes.filter((n) => n !== node).length;
+              const newIndex = Math.round(nearestT * countWithout);
+
+              const oldIndex = this.nodes.indexOf(node);
+              if (oldIndex !== -1) this.nodes.splice(oldIndex, 1);
+              this.nodes.splice(Math.max(newIndex, 0), 0, node);
+
+              node.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+
+              this.realign();
+
+              this._draggingNode = null;
+              if (this._swapTarget) {
+                this._swapTarget.to({ scaleX: 1, scaleY: 1, duration: 0.12 });
+                this._swapTarget = null;
+              }
+            });
+            // --- END REPLACED SECTION ---
+
+            // right-click remove (optional UX)
+            node.on('dblclick', () => {
+              const idx = this.nodes.indexOf(node);
+              if (idx !== -1) {
+                this.nodes.splice(idx, 1);
+                node.destroy();
+                this.updateRightList();
+                this.realign();
+              }
+            });
+
+            // insert node into nodes array at requested index, or push to end
+            if (typeof opts.index === 'number') {
+              this.nodes.splice(opts.index, 0, node);
+            } else {
+              this.nodes.push(node);
+            }
+
+            // if initial position along curve is provided, place node there immediately before realign
+            if (typeof opts.initialT === 'number') {
+              const pos = this.getPointAt(opts.initialT);
+              const rot = this.getAngleAt(opts.initialT);
+              node.position({ x: pos.x, y: pos.y });
+              node.rotation(rot);
+            }
+
+            this.updateRightList();
+            this.realign();
+          });
+        }
+
+        // PLACE + ROTATE CHARMS ON CURVE
+        realign() {
+          const count = this.nodes.length;
+          if (count === 0) {
+            this.mainLayer.draw();
+            return;
+          }
+
+          // compute positions then animate (keeps animations smooth for swapped nodes)
+          const positions = this.nodes.map((node, i) => {
+            const t = count === 1 ? 0.5 : i / (count - 1);
+            const pos = this.getPointAt(t);
+            const angle = this.getAngleAt(t);
+            return { node, pos, angle };
+          });
+
+          positions.forEach(({ node, pos, angle }) => {
+            node.to({
+              x: pos.x,
+              y: pos.y,
+              rotation: angle,
+              duration: 0.25,
+              easing: Konva.Easings.EaseInOut,
+            });
+          });
+
+          this.mainLayer.draw();
+          this.updateRightList();
+        }
+
+        updateRightList() {
+          const ul = document.getElementById('sc_selected_list');
+          ul.innerHTML = '';
+
+          this.nodes.forEach((node, index) => {
+            const item = document.createElement('li');
+            const src = node.image() && node.image().src ? node.image().src : (node._meta && node._meta.src) || '';
+            item.innerHTML = `
+        <img src="${src}" width="30" style="margin-right:5px;">
+        ${node._meta ? node._meta.label : 'Charm'} #${index + 1}
+      `;
+            ul.appendChild(item);
+          });
+        }
+
+        renderCharmButtons() {
+          const ul = document.getElementById('sc_left_list');
+          ul.innerHTML = '';
+
+          SC_CHARMS.forEach((charm) => {
+            const li = document.createElement('li');
+            li.className = 'left-item';
+            li.setAttribute('draggable', 'true'); // enable native drag
+            li.dataset.charm = JSON.stringify(charm);
+            li.innerHTML = `<img src="${charm.image}" alt="${charm.label}" width="40" style="border-radius:6px;object-fit:cover;margin-right:8px">${charm.label} +£${charm.price}`;
+            // start dragging from DOM -> set dataTransfer with charm info and a drag image
+            li.addEventListener('dragstart', (ev) => {
+              try {
+                ev.dataTransfer.setData('application/json', JSON.stringify(charm));
+              } catch (e) {
+                ev.dataTransfer.setData('text/plain', JSON.stringify(charm));
+              }
+              // set a drag image so the cursor shows an image (create temporary img)
+              const dragImg = new Image();
+              dragImg.src = charm.image;
+              // small offset so cursor not centered weirdly
+              ev.dataTransfer.setDragImage(dragImg, 20, 20);
+            });
+
+            // support click to add as fallback (existing behaviour)
+            li.addEventListener('click', () => this.addCharm(charm));
+
+            ul.appendChild(li);
+          });
+        }
+
+        // find nearest t along curve to a point {x,y} by sampling (simple and robust)
+        _findNearestTForPoint(point) {
+          let bestT = 0;
+          let bestD = Infinity;
+          const samples = 200;
+          for (let i = 0; i <= samples; i++) {
+            const t = i / samples;
+            const p = this.getPointAt(t);
+            const dx = p.x - point.x;
+            const dy = p.y - point.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < bestD) {
+              bestD = d2;
+              bestT = t;
+            }
+          }
+          return bestT;
+        }
+
+        // compute nearest distance (pixels) to curve for a point
+        _distanceToCurve(point) {
+          const bestT = this._findNearestTForPoint(point);
+          const p = this.getPointAt(bestT);
+          const dx = p.x - point.x;
+          const dy = p.y - point.y;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // set up drop listeners on the Konva container element
+        setupDragDrop() {
+          const container = document.getElementById('bracelet_canvas');
+
+          // allow drop
+          container.addEventListener('dragover', (ev) => {
+            ev.preventDefault();
+            // optional: show visual indicator if near curve
+          });
+
+          container.addEventListener('drop', (ev) => {
+            ev.preventDefault();
+
+            // parse charm data
+            let charmData = null;
+            try {
+              const raw = ev.dataTransfer.getData('application/json') || ev.dataTransfer.getData('text/plain');
+              charmData = raw ? JSON.parse(raw) : null;
+            } catch (e) {
+              console.warn('drop parse error', e);
+            }
+            if (!charmData) return;
+
+            // compute mouse position relative to stage/container
+            const rect = container.getBoundingClientRect();
+            const x = ev.clientX - rect.left;
+            const y = ev.clientY - rect.top;
+
+            // compute distance to chain - only allow drop if close enough to chain
+            const distance = this._distanceToCurve({ x, y });
+            if (distance > this.dropThreshold) {
+              // not close enough to chain - ignore drop
+              // you could add a toast or shake animation here
+              return;
+            }
+
+            // find best t and compute insertion index based on existing nodes
+            const bestT = this._findNearestTForPoint({ x, y });
+            const count = this.nodes.length;
+            const insertIndex = Math.round(bestT * count);
+
+            // add charm with insertion index and initial t so it appears at drop location before realign runs
+            this.addCharm(charmData, { index: insertIndex, initialT: bestT });
+          });
+
+          // support dropping by clicking + moving cursor (for keyboard accessibility)
+          container.addEventListener('click', (ev) => {
+            // no-op; keep for potential enhancements
+          });
+        }
+
+        redrawResponsive() {
+          // update stage size to parent width to allow responsive behavior
+          const wrapper = document.getElementById('sc_canvas_wrapper');
+          const rect = wrapper.getBoundingClientRect();
+          const newWidth = Math.max(600, rect.width); // keep minimum to avoid collapse
+          this.stage.width(newWidth);
+          this.renderCurve();
+          this.realign();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const APP = new CharmBuilder();
+
+        // when product type changes, redraw curve and reposition charms
+        document.getElementById('sc_product_type').addEventListener('change', () => {
+          APP.renderCurve();
+          APP.realign();
+        });
+
+        // initial responsive sizing
+        setTimeout(() => APP.redrawResponsive(), 50);
+      });
+    </script>
+  </body>
+</html> {% endcomment %} {% endcomment %}

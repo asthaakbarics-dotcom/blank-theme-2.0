@@ -1,0 +1,46 @@
+<section class="newslatter section-space" data-section="index-newsletter" style="background: var(--background-color)">
+  <div class="container">
+    <div class="newslatter-inner">
+      <div class="nl-title">
+        <h2>Join our Sundae Muse VIP club</h2>
+        <h4>for exclusive access to sales, rewards, discounts and giveaways!</h4>
+      </div>
+
+      <div class="newslatter-form">
+        <form
+          id="email_signup"
+          novalidate="novalidate"
+          class="klaviyo_styling klaviyo_gdpr_embed_LEGwQ8"
+          action="//manage.kmail-lists.com/subscriptions/subscribe"
+          data-ajax-submit="//manage.kmail-lists.com/ajax/subscriptions/subscribe"
+          method="GET"
+        >
+          <div class="inner-form">
+            <input type="hidden" name="g" value="LEGwQ8">
+            <input type="email" placeholder="Email" name="email" id="Email">
+            <button type="submit" id="btn_submit">
+              {% render 'icon-list', icon_type: 'newsletter-submit' %}
+            </button>
+          </div>
+          <div class="klaviyo_messages">
+            <div class="success_message" style="display:none;"></div>
+            <div class="error_message" style="display:none; font-size: 20px;"></div>
+          </div>
+          <div id="email_subscribe"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "NewsLetter",
+  "settings": [],
+  "presets": [
+    {
+      "name": "NewsLetter"
+    }
+  ]
+}
+{% endschema %}

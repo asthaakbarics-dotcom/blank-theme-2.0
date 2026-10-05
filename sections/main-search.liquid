@@ -1,12 +1,149 @@
+<div class="search container">
+  <div class="search-space">
+    <form action="/search" method="get" class="search-form">
+      <input
+        type="text"
+        id="search-input"
+        data-type="{% if settings.search_articles %}article,{% endif %}{% if settings.search_collections %}collection,{% endif %}{% if settings.search_pages %}page,{% endif %}{% if settings.search_product %}product,{% endif %}"
+        placeholder="Search"
+        autocomplete="off"
+        name="q"
+        value="{{ search.terms | escape }}"
+      >
+      {% render 'icon-list', icon_type: 'search' %}
+    </form>
+    <div class="close-search">
+      {% render 'icon-list', icon_type: 'close-search' %}
+    </div>
+  </div>
+
+  {% if search.performed %}
+    <form method="GET" action="{{ search.url }}">
+      <input type="hidden" name="q" value="{{ search.terms | escape}}">
+    </form>
+  {% endif %}
+
+  {% if search.results_count > 0 %}
+    <div class="collection-wrapper">
+      <div class="col-filter">
+    {% render 'filters', data: search %}
+      </div>
+    <div class="col-collections">
+      <div class="col-collection-inner">
+        {% if search.results_count > 0 %}
+          {% paginate search.results by 10 %}
+            {% for result in search.results %}
+              {% if result.object_type == 'product' %}
+                {% assign product = result %}
+                 {% if product.featured_image != blank %}
+                  <div
+                    class="product-card col-product"
+                    data-product-handle="{{ product.handle }}"
+                    id="{{ section.id | append: product.id | handle}}"
+                  >
+                    <div class="product-image">
+                      <div class="product-slider-image">
+                        <a href="{{ product.url }}">
+                          <img
+                            src="{{ product.featured_image | image_url: width: master }}"
+                            alt="{{ section.settings.image.alt }}"
+                          >
+                        </a>
+                      </div>
+                      {% if section.settings.popup-modal == 'bag-button' %}
+                        <div class="product-slide-var">
+                          <div class="pdp-color-selecter variant-part">
+                            {% if product.available %}
+                              {% if product.variants.size > 1 %}
+                                {% assign variant_id = product.id %}
+                                {% assign unique_id = variant_id | append: section.id | handle %}
+                                {% if product.available and product.variants.size > 1 %}
+                                  {% for option in product.options_with_values %}
+                                    {% render 'swatch', option: option, unique_id: unique_id %}
+                                  {% endfor %}
+                                {% endif %}
+                              {% endif %}
+                            {% endif %}
+                          </div>
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="product-content">
+                      <div class="product-details">
+                        <h3 class="product-name">
+                          {{ product.title | append: product.selected_or_first_available_variant.title }}
+                        </h3>
+                        <div class="price promo-price">
+                          <div class="sh1 desk">
+                            {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+                          </div>
+                          <div class="mob">
+                            <div class="sh1">
+                              {{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    {% if section.settings['popup-modal'] == 'bag-button' %}
+                      <div class="cm-add-bag">
+                        {% form 'product', product %}
+                          <input
+                            type="hidden"
+                            name="id"
+                            value="{{ product.selected_or_first_available_variant.id }}"
+                          >
+                          <button
+                            type="submit"
+                            name="add"
+                            class="product--add-to-cart btn-bg-border"
+                            url="routes.cart_url"
+                          >
+                            <span>add to bag</span>
+                            {% render 'icon-list', icon_type: 'cart-arrow' %}
+                          </button>
+                        {% endform %}
+                      </div>
+                    {% endif %}
+                    {% if section.settings['popup-modal'] == 'quick-view' %}
+                      <button
+                        class="quick-view-btn btn-bg-border"
+                        data-product-handle="{{ product.handle }}"
+                        data-product-id="{{ product.id }}"
+                        data-product-title="{{ product.title }}"
+                        data-product-price="{{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}"
+                        data-product-image="{{ product.selected_or_first_available_variant.featured_image | image_url }}"
+                      >
+                        Quick View
+                      </button>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+
+            {% if paginate.pages > 1 %}
+              {% render 'pagination', paginate: paginate %}
+            {% endif %}
+          {% endpaginate %}
+        {% else %}
+          <p>
+            No results found for "<strong>{{ search.terms | escape }}</strong>".
+          </p>
+        {% endif %}
+      </div>
+    </div>
+    </div>
+  {% else %}
+    <h2 style="text-align: center; margin: 10px;">No any results found for {{ search.terms }}.</h2>
+  {% endif %}
+  
+</div>
+
 {% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
+ {
+   "name": "Main Search",
+   "class" : "main-search-template" ,
+   "settings": []
+ }
 {% endschema %}
-
-{% stylesheet %}
-{% endstylesheet %}
-
-{% javascript %}
-{% endjavascript %}

@@ -1,0 +1,18 @@
+{{ block.settings.content | replace:'<h4', '<h4 class="sh4"'}}
+{% schema %}
+  {
+    "name": "Content",
+    "settings": [
+      {
+        "type": "richtext",
+        "id": "content",
+        "label": "Content"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Content"
+      }
+    ]
+  }
+{% endschema %}

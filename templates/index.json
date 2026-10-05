@@ -9,43 +9,260 @@
  */
 {
   "sections": {
-    "178781218481355ed9": {
+    "hero_section_NEcrKt": {
+      "type": "hero-section",
+      "settings": {
+        "hero-image": "shopify://shop_images/banner-image-1.jpg",
+        "mob_img": "shopify://shop_images/mob-image.webp",
+        "slider_image_1": "shopify://shop_images/slide-one.jpg",
+        "slider_image_2": "shopify://shop_images/slide-two.jpg",
+        "slider_image_3": "shopify://shop_images/ab-img-1_08347f36-e370-4cec-aacf-9c95ee4bad0e.png",
+        "slider_image_4": "shopify://shop_images/mob-image.webp"
+      }
+    },
+    "new_arrival_jhFqGT": {
+      "type": "new-arrival",
+      "blocks": {
+        "new_arrival_bJBraB": {
+          "type": "new_arrival",
+          "settings": {
+            "product": "tan-co-ord-set",
+            "button_text": "Shop Now"
+          }
+        },
+        "new_arrival_gc7DcP": {
+          "type": "new_arrival",
+          "settings": {
+            "product": "and-floral-full-sleeve-top",
+            "button_text": "Shop Now"
+          }
+        },
+        "new_arrival_iiALji": {
+          "type": "new_arrival",
+          "settings": {
+            "product": "sunglasses",
+            "button_text": "Shop Now"
+          }
+        },
+        "new_arrival_FYRqTm": {
+          "type": "new_arrival",
+          "settings": {
+            "product": "jeans-short",
+            "button_text": "Shop Now"
+          }
+        }
+      },
+      "block_order": [
+        "new_arrival_bJBraB",
+        "new_arrival_gc7DcP",
+        "new_arrival_iiALji",
+        "new_arrival_FYRqTm"
+      ],
+      "custom_css": [
+        ".new-ar-product .cm-ar-pr {width: 100%; padding: 0 13px;}"
+      ],
+      "settings": {
+        "section_header": "New Arrivals",
+        "start_time": "17/01/2025 05:52",
+        "end_time": "26/02/2025 9:03"
+      }
+    },
+    "trending_now_KWM6Px": {
+      "type": "trending-now",
+      "settings": {
+        "section_name": "Trending Now",
+        "product_list": [
+          "kitty-skirt-in-white",
+          "bailey-pants-in-sage-1",
+          "sunglasses",
+          "bailey-pants-in-sage",
+          "pink-perfection-for-her"
+        ]
+      }
+    },
+    "reward_heDqxm": {
+      "type": "reward",
+      "settings": {
+        "reward_image": "shopify://shop_images/reward-img.png",
+        "reward_mob_image": "shopify://shop_images/reward-mob-image.png",
+        "smiley": "shopify://shop_images/smile_icon_5b1c1eb2-7d31-4324-a04f-3bcb3f361aff.svg",
+        "circle": "shopify://shop_images/round-shape.svg",
+        "reward_title": "<p>Sundea Muse Rewards</p>",
+        "description_reward": "Become a muse and you’ll get access to exclusive offers, sales, discounts, and early access to giveaways!",
+        "login": "LOG IN",
+        "linktobutton": "",
+        "join_button": "Join THe Club",
+        "linktobutton_": "<p>GET THE DETAILS</p>",
+        "join_club": "JOIN THE CLUB",
+        "button-color": "scheme-2"
+      }
+    },
+    "shop_insta_EbU7j8": {
+      "type": "shop-insta",
+      "blocks": {
+        "shop_instagram_UFLYiE": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-1.png",
+            "button_look": "Shop The look"
+          }
+        },
+        "shop_instagram_RgYbhy": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-2.png",
+            "button_look": "Shop The look"
+          }
+        },
+        "shop_instagram_dfHyV4": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-3.png",
+            "button_look": "Shop the look"
+          }
+        },
+        "shop_instagram_npa7Rd": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-4.png",
+            "button_look": "shop the look"
+          }
+        },
+        "shop_instagram_BhYYbB": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-5.png",
+            "button_look": "Shop the look"
+          }
+        },
+        "shop_instagram_aAwTHD": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-6.png",
+            "button_look": "shop the look"
+          }
+        },
+        "shop_instagram_if9Fkc": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-7_20a7ccdf-5e3c-45b3-baf2-b31a1198f359.png",
+            "button_look": "SHOP THE LOOK"
+          }
+        },
+        "shop_instagram_fyybck": {
+          "type": "shop_instagram",
+          "settings": {
+            "image": "shopify://shop_images/insta-img-8.png",
+            "button_look": "Shop the look"
+          }
+        }
+      },
+      "block_order": [
+        "shop_instagram_UFLYiE",
+        "shop_instagram_RgYbhy",
+        "shop_instagram_dfHyV4",
+        "shop_instagram_npa7Rd",
+        "shop_instagram_BhYYbB",
+        "shop_instagram_aAwTHD",
+        "shop_instagram_if9Fkc",
+        "shop_instagram_fyybck"
+      ],
+      "settings": {
+        "title": "Shop Insta"
+      }
+    },
+    "newsletter_jmTzEi": {
+      "type": "newsletter",
+      "settings": {}
+    },
+    "shop_now_mWr98d": {
+      "type": "shop-now",
+      "custom_css": [
+        ".new-ar-inner {display: flex;}"
+      ],
+      "settings": {
+        "shop_all_title": "<p>Shop Now</p>"
+      }
+    },
+    "blocks_Wr3dHY": {
       "type": "_blocks",
       "blocks": {
-        "ai_gen_block_202f5f8_BLXcgp": {
-          "type": "ai_gen_block_202f5f8",
+        "ai_gen_block_2cafc7a_rMwFWj": {
+          "type": "ai_gen_block_2cafc7a",
           "settings": {
-            "logo_width": 150,
-            "logo_text_size": 24,
-            "logo_text_color": "#000000",
-            "menu": "main-menu",
-            "menu_alignment": "center",
-            "menu_spacing": 20,
-            "menu_text_size": 16,
-            "menu_text_color": "#000000",
-            "menu_hover_color": "#666666",
-            "dropdown_bg_color": "#ffffff",
-            "dropdown_text_color": "#000000",
-            "dropdown_hover_bg": "#f4f4f4",
-            "header_position": "sticky",
-            "background_color": "#ffffff",
-            "border_width": 1,
-            "border_color": "#e5e5e5",
-            "vertical_padding": 20,
-            "horizontal_padding": 20,
-            "container_width": 1400,
-            "mobile_menu_bg": "#ffffff"
+            "title": "Cappuccino",
+            "description": "<p>Experience the rich, velvety texture of our Cappuccino, expertly crafted with perfectly steamed milk and robust espresso</p>",
+            "button_text": "Shop Now",
+            "button_link": "",
+            "background_image": "shopify://shop_images/make-it-more-visually-attractive.png",
+            "background_color": "#f5f0eb",
+            "show_overlay": true,
+            "overlay_color": "#000000",
+            "overlay_opacity": 0.3,
+            "banner_height": 500,
+            "content_max_width": 1200,
+            "padding_vertical": 60,
+            "padding_horizontal": 40,
+            "text_alignment": "center",
+            "border_radius": 0,
+            "title_size": 64,
+            "title_weight": "700",
+            "title_color": "#ffffff",
+            "title_letter_spacing": 1,
+            "title_spacing": 20,
+            "description_size": 18,
+            "description_color": "#f5f5f5",
+            "description_max_width": 600,
+            "description_spacing": 30,
+            "show_swatches": true,
+            "swatch_size": 50,
+            "swatch_gap": 15,
+            "swatches_spacing": 30,
+            "swatch_border_width": 2,
+            "swatch_border_color": "#ffffff",
+            "swatch_hover_scale": 1.2,
+            "swatch_1_enabled": true,
+            "swatch_1_color": "#3d2817",
+            "swatch_1_label": "Espresso Brown",
+            "swatch_2_enabled": true,
+            "swatch_2_color": "#c17a4a",
+            "swatch_2_label": "Caramel",
+            "swatch_3_enabled": true,
+            "swatch_3_color": "#f5e6d3",
+            "swatch_3_label": "Cream",
+            "swatch_4_enabled": true,
+            "swatch_4_color": "#6b4423",
+            "swatch_4_label": "Mocha",
+            "button_font_size": 16,
+            "button_font_weight": "600",
+            "button_bg_color": "#ffffff",
+            "button_text_color": "#000000",
+            "button_hover_bg_color": "#3d2817",
+            "button_hover_text_color": "#ffffff",
+            "button_padding_vertical": 16,
+            "button_padding_horizontal": 40,
+            "button_border_radius": 30,
+            "button_border_width": 0,
+            "button_border_color": "#ffffff"
           },
           "blocks": {}
         }
       },
       "block_order": [
-        "ai_gen_block_202f5f8_BLXcgp"
+        "ai_gen_block_2cafc7a_rMwFWj"
       ],
+      "name": "Cappuccino banner",
       "settings": {}
     }
   },
   "order": [
-    "178781218481355ed9"
+    "hero_section_NEcrKt",
+    "new_arrival_jhFqGT",
+    "trending_now_KWM6Px",
+    "reward_heDqxm",
+    "shop_insta_EbU7j8",
+    "newsletter_jmTzEi",
+    "shop_now_mWr98d",
+    "blocks_Wr3dHY"
   ]
 }

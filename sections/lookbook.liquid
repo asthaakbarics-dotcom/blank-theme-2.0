@@ -1,0 +1,59 @@
+<div class="wrapper">
+  <section class="page-banner">
+    <div class="banner-img">
+      <img class="desk" src="{{ section.settings.banner-image | image_url }}" alt="collection Banner">
+      <img class="mob" src="{{ section.settings.banner-image | image_url }}" alt="collection Banner">
+      <div class="page-banner-label">
+        <div class="sh1">{{ section.settings['banner-label'] }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lookbook-collection">
+    {% for collection in section.settings.collection %}
+      <div class="lookbook-img">
+        <img src="{{ collection.featured_image | image_url }}" alt="Look book">
+        <a href="{{ collection.url}}" class="lookbook-hover">
+          <div href="{{ collection.url}}" class="btn-bg-border">
+            <span>{{ section.settings['look-button'] }}</span>
+            {% render 'icon-list', icon_type: 'cart-arrow' %}
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Lookbook",
+  "class": "section-lookbook",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "banner-image",
+      "label": "Banner Image"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "banner-label",
+      "label": "Banner label"
+    },
+    {
+      "type": "collection_list",
+      "id": "collection",
+      "label": "Select Lookbook"
+    },
+    {
+      "type": "inline_richtext",
+      "id":"look-button",
+      "label": "Lookbook Label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,13 @@
+<form method="post" action="/account/login" accept-charset="UTF-8">
+  <input type="hidden" name="form_type" value="customer_login" />
+  <input type="hidden" name="utf8" value="✓" />
+  <input type="hidden" name="return_to" value="/" />
+
+  <label for="CustomerEmail">Email</label>
+  <input type="email" name="customer[email]" id="CustomerEmail" required />
+
+  <label for="CustomerPassword">Password</label>
+  <input type="password" name="customer[password]" id="CustomerPassword" required />
+  
+  <button type="submit">Sign in</button>
+</form>

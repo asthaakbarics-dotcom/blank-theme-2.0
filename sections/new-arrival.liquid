@@ -1,0 +1,120 @@
+{% liquid
+  assign start_time = section.settings.start_time | date:"%d-%m-%Y %H:%M%p" |date: "%s"| plus:0
+  assign current_time = "now" | date:"%d-%m-%Y %H:%M%p"| date: "%s"| plus:0
+  assign end_time = section.settings.end_time | date:"%d-%m-%Y %H:%M%p" |date: "%s"| plus:0
+%}
+
+<section class="new-arrivals section-space {% if start_time < current_time and end_time > current_time %} open{% endif %}">
+  <div class="container">
+    <div class="new-arrivals-inner">
+      {% if section.settings.section_header != blank %}
+        <div class="new-ar-btn">
+          <a href="#" class="arrow-btn">
+            <span>{{ section.settings.section_header }}</span>
+            {% render 'icon-list', icon_type: 'arrow-btn' %}
+          </a>
+        </div>
+      {% endif %}
+      {% for block in section.blocks %}
+        <div class="new-ar-product product-card-main">
+          <div class="new-ar-inner">
+            <div class="cm-ar-pr">
+              <div class="product-card">
+                <div class="product-image">
+                  <a href="{{ block.settings.product.url }}">
+                  <img src="{{ block.settings.product.featured_image| image_url }}" alt="New arrivals"></a>
+                  <a href="{{ product.url }}" class="cart-icon">
+                    {% render 'icon-list', icon_type: 'cart' %}
+                  </a>
+                  <a href="#" class="wishlist-icon">
+                    {% render 'icon-list', icon_type: 'wishlist-icon' %}
+                  </a>
+                </div>
+                <div class="product-content">
+                  <div class="product-details">
+                    <h3 class="product-name">{{ block.settings.product.title }}</h3>
+                    <div class="sh1 price">{{ block.settings.product.price | money_with_currency }}</div>
+                  </div>
+
+                  <div class="pr-shop-btn">
+                    <button class="add_cart btn-bg-border" id="{{ product.selected_or_first_available_variant.id }}">
+                      Shop Now
+                      {% render 'icon-list', icon_type: 'button-text' %}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mob-shop-all-btn">
+            <a href="#" class="btn-bg-border">
+              <span>Shop all new arrivals</span>
+              {% render 'icon-list', icon_type: 'shop-all-newarrivals' %}
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "New Arrivals",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_header",
+      "label": "Section Name"
+    },
+    {
+      "type": "header",
+      "content": "Time Based Visibility"
+    },
+    {
+      "type": "text",
+      "id": "start_time",
+      "label": "Enter Schedule Time Start:",
+      "info": "Enter date in dd/mm/yy HH:MM format"
+    },
+    {
+      "type": "text",
+      "id": "end_time",
+      "label": "Enter Schedule Time End:",
+      "info": "Enter date in dd/mm/yy HH:MM format"
+    }
+  ],
+  "blocks": [
+     {
+       "name": "New Arrival",
+       "type": "new_arrival",
+       "settings": [
+         {
+           "type": "product",
+           "id": "product",
+           "label": "Select Products here"
+         },
+         {
+           "type": "text",
+           "id": "button_text",
+           "label": "Button"
+         }
+       ]
+     }
+  ],
+  "presets":[
+    {
+      "name": "New Arrivals",
+    "blocks": [
+      {
+        "type": "new_arrival",
+        "settings": {
+          "product": "Product",
+          "button_text": "Shop Now"
+        }
+      }
+    ]
+  }
+  ]
+}
+{% endschema %}

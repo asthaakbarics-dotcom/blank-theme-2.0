@@ -1,0 +1,181 @@
+<style>
+  #trackOrderWrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5%;
+    gap: 5vw;
+  }
+  #trackOrderWrapper .order-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .order-left #orderResult .result{
+    border: 1px solid #000;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 10px 0 ;
+  }
+  .order-left .loader-text{
+    color : #d5d6e0;
+    font-size: 16px;
+  }
+  .order-left #orderResult .error-text{
+    color: red;
+    margin-top: 5px;
+  }
+  .order-right .order-info p{
+    margin-bottom: 10px;
+  }
+</style>
+
+<section class="trackOrderPage section-{{ section.id }}">
+  <div class="container" id="trackOrderWrapper">
+    <div class="order-left">
+      {% if section.settings.heading != blank %}
+        {{ section.settings.heading | replace : '<h1','<h1 class="variant-part"'}}
+      {% endif %}
+      {% if section.settings.title != blank %}
+          <label>{{ section.settings.title }}</label>
+          <input type="text" id="orderNum" name="orderid">
+      {% endif %}
+      {% if section.settings.button-text != blank %}
+        <button class="trackOrder btn-bg-border" type="button">{{ section.settings.button-text }}</button>
+      {% endif %}
+      <div id="orderResult"></div>
+    </div>
+    <div class="order-right">
+      {% if section.settings.sub-title != blank %}
+        {{ section.settings.sub-title }}
+      {% endif %}
+      {% if section.settings.content != blank %}
+        <div class="order-info">
+          {{ section.settings.content}}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<script>
+  $("body").on("click", ".trackOrder", function (e) {
+    var orderID = $("#trackOrderWrapper .order-left").find('input[name="orderid"]').val();
+    var sheetName = '{{ section.settings.sheet-name }}';
+    var query = encodeURIComponent(`SELECT A, AC, AD, AF WHERE A = '${orderID}'`);
+    var url = `{{ section.settings.order-sheet }}/gviz/tq?tqx=out:json&tq=${query}`;
+    
+    console.log("Order ID:", orderID);
+    console.log("Query:", query);
+    console.log("URL:", url);
+
+    $("#orderResult").html('<p class="loader-text">Loading...</p>');
+
+    $.get(url, function(data) {
+      var json = JSON.parse(data.substr(47).slice(0, -2));
+      var rows = json.table.rows;
+
+      if (rows.length === 0) {
+        console.log("Order not found.");
+        $("#orderResult").html(`<p class="error-text">Order ID <strong>${orderID}</strong> not found.</p>`);
+        return;
+      }
+
+      var row = rows[0].c;
+      var orderId = row[0]?.v || 'OrderID is not available';
+      var dispatchDate = parseGoogleDate(row[1]?.v || 'Tracking not happened in place.');
+      var deliveryDate = parseGoogleDate(row[2]?.v || '');
+      var deliveryStatus = row[3]?.v || '';
+
+      // If all fields are missing
+      if (!dispatchDate && !deliveryStatus && !deliveryDate) {
+        var resultHtml1 = `<div class="result">
+          <p>We’re unable to retrieve tracking details at the moment.</p>
+        </div>`;
+        $("#orderResult").html(resultHtml1);
+        return;
+      }
+
+      var resultHtml = `
+        <div class="result">
+          <h3>Order Details</h3>
+          <p><strong>Order Status:</strong></p>
+          <p>${deliveryStatus}</p>
+          <p><strong>Estimated Delivery Window:</strong></p>
+          <p>From: ${dispatchDate} To: ${deliveryDate}</p>
+        </div>`;
+      $("#orderResult").html(resultHtml);
+
+      rows.forEach(function(row) {
+        var values = row.c.map(cell => cell ? cell.v : "");
+        console.log("Row values:", values);
+      });
+    });
+  });
+
+  function parseGoogleDate(dateString) {
+    var match = /Date\((\d+),(\d+),(\d+)\)/.exec(dateString);
+    if (!match) return null;
+    var year = parseInt(match[1]);
+    var month = parseInt(match[2]);
+    var day = parseInt(match[3]);
+    var date = new Date(year, month, day);
+    return date.toDateString();
+  }
+</script>
+
+{% schema %}
+  {
+    "name": "Order Status",
+    "settings": [
+      {
+        "type":"richtext",
+        "id":"heading",
+        "label": "Heading"
+      },
+      {
+        "type": "header",
+        "content": "Order box"
+      },
+      {
+        "type": "url",
+        "id": "order-sheet",
+        "label": "Add tracking sheet url"
+      },
+      {
+        "type": "text",
+        "id":"sheet-name",
+        "label":"Name of Active Sheet",
+        "info": "Add the name in same case"
+      },
+      {
+        "type": "richtext",
+        "id": "title",
+        "label": "Label"
+      },
+      {
+        "type": "text",
+        "id": "button-text",
+        "label":"Button Text"
+      },
+      {
+        "type": "header",
+        "content": "Description"
+      },
+      {
+        "type": "richtext",
+        "id": "sub-title",
+        "label": "Description Title"
+      },
+      {
+        "type": "richtext",
+        "id": "content",
+        "label": "Order details"
+      }
+    ],
+    "presets": [
+      {
+        "name": "Track Your Order"
+      }
+    ]
+  }
+{% endschema %}

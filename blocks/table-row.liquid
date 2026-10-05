@@ -1,0 +1,21 @@
+{% if section.settings.test_section_setting %}
+<tr {{ block.shopify_attributes }} >
+    {% content_for 'blocks' %}
+</tr>
+{% endif %}
+{% schema %}
+  {
+    "name": "Table Row",
+    "settings": [],
+    "blocks": [
+      {
+        "type": "table-cell"
+      }
+    ],
+    "presets":[
+      {
+        "name": "Table Row"
+      }
+    ]
+  }
+{% endschema %}

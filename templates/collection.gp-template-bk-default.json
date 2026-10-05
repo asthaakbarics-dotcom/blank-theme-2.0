@@ -1,0 +1,110 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "order": [
+    "hero_section_xacRrb",
+    "main_collection_9VEQpR",
+    "shop_insta_z9tcgJ"
+  ],
+  "sections": {
+    "hero_section_xacRrb": {
+      "settings": {
+        "hero-image": "shopify://shop_images/banner-image-1.jpg",
+        "mob_img": "shopify://shop_images/slide-one.jpg",
+        "slider_image_1": "shopify://shop_images/mob-image.webp",
+        "slider_image_2": "shopify://shop_images/ab-img-1_08347f36-e370-4cec-aacf-9c95ee4bad0e.png",
+        "slider_image_3": "shopify://shop_images/new-arrival-2.png",
+        "slider_image_4": "shopify://shop_images/slide-two.jpg"
+      },
+      "type": "hero-section"
+    },
+    "main_collection_9VEQpR": {
+      "settings": {
+        "loading-type": "on-scroll",
+        "popup-modal": "quick-view"
+      },
+      "type": "main-collection"
+    },
+    "shop_insta_z9tcgJ": {
+      "block_order": [
+        "shop_instagram_qVqd8h",
+        "shop_instagram_p7jCgh",
+        "shop_instagram_BwpQBe",
+        "shop_instagram_RYCXf9",
+        "shop_instagram_gpm3Kh",
+        "shop_instagram_rTJ3VH",
+        "shop_instagram_nJxMWC",
+        "shop_instagram_rJgbkQ"
+      ],
+      "blocks": {
+        "shop_instagram_BwpQBe": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-3.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_RYCXf9": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-4.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_gpm3Kh": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-5.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_nJxMWC": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-7_20a7ccdf-5e3c-45b3-baf2-b31a1198f359.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_p7jCgh": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-2.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_qVqd8h": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-1.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_rJgbkQ": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-8.png"
+          },
+          "type": "shop_instagram"
+        },
+        "shop_instagram_rTJ3VH": {
+          "settings": {
+            "button_look": "Shop The Look",
+            "image": "shopify://shop_images/insta-img-6.png"
+          },
+          "type": "shop_instagram"
+        }
+      },
+      "settings": {
+        "title": "Shop Insta"
+      },
+      "type": "shop-insta"
+    }
+  }
+}

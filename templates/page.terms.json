@@ -1,0 +1,25 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "terms_U7Qczw": {
+      "type": "terms",
+      "custom_css": [
+        ".sut-bottom-tab-inner {display: flex; justify-content: center; margin: 0 -15px;}"
+      ],
+      "settings": {
+        "heading": "Terms and Condition"
+      }
+    }
+  },
+  "order": [
+    "terms_U7Qczw"
+  ]
+}
