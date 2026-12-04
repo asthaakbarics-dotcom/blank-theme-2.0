@@ -1,12 +1,36 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
-{% endschema %}
+<section class="main-404 color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width center main-404__inner">
+    <p class="main-404__code">{{ 'templates.404.subtext' | t }}</p>
+    <h1 class="h1">{{ 'templates.404.title' | t }}</h1>
+    <p>{{ 'templates.404.description' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="button">
+      {{ 'general.continue_shopping' | t }}
+    </a>
+  </div>
+</section>
 
 {% stylesheet %}
+  .main-404__inner {
+    padding: 4rem 0;
+  }
+
+  .main-404__code {
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.main_404.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

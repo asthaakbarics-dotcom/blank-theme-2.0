@@ -1,0 +1,40 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    {%- assign formatted_balance = gift_card.balance | money_without_trailing_zeros | strip_html -%}
+    <title>{{ 'gift_cards.issued.title' | t: value: formatted_balance, shop: shop.name }}</title>
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    {{ content_for_header }}
+    {{ 'style.css' | asset_url | stylesheet_tag }}
+  </head>
+  <body class="gradient">
+    <main class="page-width center section-spacing">
+      <h1 class="h1">{{ shop.name }}</h1>
+      <p>{{ 'gift_cards.issued.subtext' | t }}</p>
+      <p class="h2">{{ gift_card.balance | money_with_currency }}</p>
+      {%- if gift_card.expired -%}
+        <p>{{ 'gift_cards.issued.expired' | t }}</p>
+      {%- endif -%}
+      <p><strong>{{ gift_card.code | format_code }}</strong></p>
+      <div id="QrCode" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      <p>
+        <a href="{{ shop.url }}" class="button">{{ 'gift_cards.issued.shop_link' | t }}</a>
+      </p>
+    </main>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('QrCode');
+        if (container && typeof QRCode !== 'undefined') {
+          new QRCode(container, {
+            text: container.dataset.identifier,
+            width: 120,
+            height: 120
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

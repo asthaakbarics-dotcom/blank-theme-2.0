@@ -1,12 +1,90 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
-{% endschema %}
+<section class="main-blog color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width">
+    <h1 class="h1 main-blog__title">{{ blog.title | escape }}</h1>
+
+    {%- paginate blog.articles by 9 -%}
+      {%- if blog.articles.size == 0 -%}
+        <p>{{ 'templates.blog.empty' | t }}</p>
+      {%- else -%}
+        <ul class="grid grid--3-col" role="list">
+          {%- for article in blog.articles -%}
+            <li>
+              <article class="article-card">
+                {%- if article.image -%}
+                  <a href="{{ article.url }}" class="article-card__media">
+                    {{ article.image | image_url: width: 800 | image_tag:
+                      class: 'article-card__img',
+                      widths: '300, 500, 800',
+                      sizes: '(min-width: 750px) 33vw, 100vw',
+                      loading: 'lazy',
+                      alt: article.image.alt | default: article.title | escape
+                    }}
+                  </a>
+                {%- endif -%}
+                <div class="article-card__body">
+                  <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}" class="article-card__date">
+                    {{ article.published_at | time_tag: format: 'date' }}
+                  </time>
+                  <h2 class="h3">
+                    <a href="{{ article.url }}" class="article-card__link">{{ article.title | escape }}</a>
+                  </h2>
+                  <p>{{ article.excerpt_or_content | strip_html | truncatewords: 24 }}</p>
+                  <a href="{{ article.url }}" class="article-card__more">{{ 'templates.blog.read_more' | t }}</a>
+                </div>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
 
 {% stylesheet %}
+  .main-blog__title {
+    margin-bottom: 3.2rem;
+  }
+
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .article-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--inputs-radius, 0.4rem);
+  }
+
+  .article-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-card__date {
+    font-size: 1.2rem;
+    opacity: 0.7;
+  }
+
+  .article-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.main_blog.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

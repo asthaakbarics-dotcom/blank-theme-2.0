@@ -1,0 +1,193 @@
+<section class="image-banner color-{{ section.settings.color_scheme }} gradient" style="--banner-overlay-opacity: {{ section.settings.image_overlay_opacity | divided_by: 100.0 }};">
+  <div class="image-banner__media">
+    {%- if section.settings.image != blank -%}
+      {%- liquid
+        assign fetch_priority = 'auto'
+        assign loading_strategy = 'lazy'
+        if section.index == 1
+          assign fetch_priority = 'high'
+          assign loading_strategy = 'eager'
+        endif
+      -%}
+      {{ section.settings.image | image_url: width: 2000 | image_tag:
+        class: 'image-banner__img',
+        widths: '550, 750, 1100, 1500, 2000',
+        sizes: '100vw',
+        loading: loading_strategy,
+        fetchpriority: fetch_priority,
+        alt: section.settings.image.alt | escape
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'image-banner__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="page-width image-banner__content">
+    <div class="image-banner__box">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'heading' -%}
+            <h2 class="h1 image-banner__heading" {{ block.shopify_attributes }}>{{ block.settings.heading | escape }}</h2>
+          {%- when 'text' -%}
+            <p class="image-banner__text" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+          {%- when 'buttons' -%}
+            {%- if block.settings.button_label != blank -%}
+              <div class="image-banner__buttons" {{ block.shopify_attributes }}>
+                <a
+                  {% if block.settings.button_link == blank %}role="link" aria-disabled="true"{% else %}href="{{ block.settings.button_link }}"{% endif %}
+                  class="button"
+                >
+                  {{ block.settings.button_label | escape }}
+                </a>
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .image-banner {
+    position: relative;
+    min-height: 44rem;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  @media screen and (min-width: 750px) {
+    .image-banner {
+      min-height: 56rem;
+    }
+  }
+
+  .image-banner__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .image-banner__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    opacity: var(--banner-overlay-opacity, 0.3);
+  }
+
+  .image-banner__img,
+  .image-banner__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-banner__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+
+  .image-banner__box {
+    max-width: 58rem;
+  }
+
+  .image-banner__heading {
+    margin-bottom: 1.2rem;
+  }
+
+  .image-banner__text {
+    margin: 0 0 2rem;
+    font-size: 1.7rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_banner.name",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.image_banner.settings.image.label"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 10,
+      "unit": "%",
+      "default": 30,
+      "label": "t:sections.image_banner.settings.image_overlay_opacity.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "t:sections.image_banner.blocks.heading.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "New collection arrived",
+          "label": "t:sections.image_banner.blocks.heading.settings.heading.label"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.image_banner.blocks.text.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "default": "Discover thoughtfully crafted essentials built for everyday life.",
+          "label": "t:sections.image_banner.blocks.text.settings.text.label"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "t:sections.image_banner.blocks.buttons.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "Shop all",
+          "label": "t:sections.image_banner.blocks.buttons.settings.button_label.label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:sections.image_banner.blocks.buttons.settings.button_link.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_banner.name",
+      "blocks": [
+        { "type": "heading" },
+        { "type": "text" },
+        { "type": "buttons" }
+      ]
+    }
+  ]
+}
+{% endschema %}

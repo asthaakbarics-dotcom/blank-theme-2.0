@@ -1,28 +1,26 @@
-<section class="user-section">
-  <div class="container">
-    <div class="user-cover">
-      <div class="user-inner-box bgcolor4">
-        <h2 class="account-title">{{ 'customer.register.title' | t }}</h2>
-        {% comment %}
-        This form must use 'create_customer'
-        {% endcomment %}
-        <div class="form-wrap">
-          {% form 'create_customer' %}
-          {{ form.errors | default_errors }}
-          <div class="form-group">
-            <input type="text" name="customer[full_name]" id="FullName" placeholder="{{ 'customer.register.full_name' | t }}" {% if form.full_name %}value="{{ form.full_name }}"{% endif %} autocapitalize="words" autofocus>
-          </div>
-          <div class="form-group">
-            <input type="email" name="customer[email]" id="Email" placeholder="{{ 'customer.register.email' | t }}" {% if form.errors contains "email" %} class="error"{% elsif form.email %} value="{{ form.email }}"{% endif %} autocomplete="off" autocapitalize="off">
-          </div>
-          <div class="form-group">
-            <input type="password" name="customer[password]" id="CreatePassword" placeholder="{{ 'customer.register.password' | t }}" {% if form.errors contains "password" %} class="error"{% endif %}>
-          </div>
-          <div class="button"> <button type="submit" value="{{ 'customer.register.submit' | t }}" class="btn">{{ 'customer.register.submit' | t }}</button></div>
-          {% endform %}
-        </div>
-        <p><a href="/account/login">{{ 'customer.register.already_account' | t }}</a></p>
-      </div>
+<section class="customer">
+  <h1 class="h2">{{ 'customer.register.title' | t }}</h1>
+  {%- form 'create_customer' -%}
+    {{ form.errors | default_errors }}
+    <div class="field">
+      <label class="field__label" for="RegisterForm-FirstName">{{ 'customer.register.first_name' | t }}</label>
+      <input type="text" name="customer[first_name]" id="RegisterForm-FirstName" class="field__input" {% if form.first_name %}value="{{ form.first_name }}"{% endif %} autocomplete="given-name">
     </div>
-  </div>
+    <div class="field">
+      <label class="field__label" for="RegisterForm-LastName">{{ 'customer.register.last_name' | t }}</label>
+      <input type="text" name="customer[last_name]" id="RegisterForm-LastName" class="field__input" {% if form.last_name %}value="{{ form.last_name }}"{% endif %} autocomplete="family-name">
+    </div>
+    <div class="field">
+      <label class="field__label" for="RegisterForm-email">{{ 'customer.register.email' | t }}</label>
+      <input type="email" name="customer[email]" id="RegisterForm-email" class="field__input" {% if form.email %}value="{{ form.email }}"{% endif %} autocomplete="email" required>
+    </div>
+    <div class="field">
+      <label class="field__label" for="RegisterForm-password">{{ 'customer.register.password' | t }}</label>
+      <input type="password" name="customer[password]" id="RegisterForm-password" class="field__input" autocomplete="new-password" required>
+    </div>
+    <div class="customer__actions">
+      <button type="submit" class="button">{{ 'customer.register.submit' | t }}</button>
+      <a href="{{ routes.account_login_url }}">{{ 'customer.register.already_account' | t }}</a>
+    </div>
+  {%- endform -%}
 </section>

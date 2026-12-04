@@ -1,12 +1,59 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
-{% endschema %}
+<section class="main-list-collections color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width">
+    <h1 class="h1 main-list-collections__title">{{ 'collections.general.title' | t }}</h1>
+    {%- paginate collections by 12 -%}
+      <ul class="grid grid--{{ section.settings.columns_desktop }}-col" role="list">
+        {%- for collection in collections -%}
+          <li>
+            <a href="{{ collection.url }}" class="collection-card">
+              <div class="collection-card__media">
+                {%- if collection.featured_image != blank -%}
+                  {{ collection.featured_image | image_url: width: 800 | image_tag:
+                    class: 'collection-card__img',
+                    widths: '240, 360, 540, 800',
+                    sizes: '(min-width: 990px) 33vw, 50vw',
+                    loading: 'lazy',
+                    alt: collection.title | escape
+                  }}
+                {%- else -%}
+                  {{ 'collection-1' | placeholder_svg_tag: 'collection-card__placeholder' }}
+                {%- endif -%}
+              </div>
+              <h2 class="h4 collection-card__title">{{ collection.title | escape }}</h2>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {% render 'pagination', paginate: paginate %}
+    {%- endpaginate -%}
+  </div>
+</section>
 
 {% stylesheet %}
+  .main-list-collections__title {
+    margin-bottom: 2.8rem;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.main_list_collections.name",
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "t:sections.main_list_collections.settings.columns_desktop.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,291 @@
+{
+  "settings_schema": {
+    "logo": {
+      "name": "Logo & Favicon",
+      "settings": {
+        "logo_image": { "label": "Logo image" },
+        "desktop_logo_width": { "label": "Desktop logo width" },
+        "favicon": { "label": "Favicon image" }
+      }
+    },
+    "colors": {
+      "name": "Colors",
+      "settings": {
+        "background": { "label": "Background" },
+        "background_gradient": { "label": "Background gradient" },
+        "text": { "label": "Text" },
+        "button": { "label": "Solid button background" },
+        "button_background": { "label": "Solid button background" },
+        "button_label": { "label": "Solid button label" },
+        "secondary_button_label": { "label": "Outline button" },
+        "shadow": { "label": "Shadow" }
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "header__1": { "content": "Headings" },
+        "type_header_font": { "label": "Heading font" },
+        "heading_scale": { "label": "Heading font size scale" },
+        "header__2": { "content": "Body" },
+        "type_body_font": { "label": "Body font" },
+        "body_scale": { "label": "Body font size scale" }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": { "label": "Page width" },
+        "spacing_sections": { "label": "Space between template sections" },
+        "spacing_grid_horizontal": { "label": "Horizontal grid space" },
+        "spacing_grid_vertical": { "label": "Vertical grid space" }
+      }
+    },
+    "buttons": {
+      "name": "Buttons & Inputs",
+      "settings": {
+        "buttons_radius": { "label": "Button corner radius" },
+        "inputs_radius": { "label": "Input corner radius" }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "cart_type": {
+          "label": "Cart type",
+          "options__1": { "label": "Drawer" },
+          "options__2": { "label": "Page" }
+        },
+        "show_cart_note": { "label": "Enable cart note" }
+      }
+    },
+    "social_media": {
+      "name": "Social media",
+      "settings": {
+        "facebook": { "label": "Facebook" },
+        "instagram": { "label": "Instagram" },
+        "youtube": { "label": "YouTube" },
+        "tiktok": { "label": "TikTok" },
+        "x": { "label": "X" }
+      }
+    }
+  },
+  "blocks": {
+    "heading": {
+      "name": "Heading",
+      "settings": {
+        "heading": { "label": "Heading" },
+        "heading_tag": { "label": "Heading tag" }
+      }
+    },
+    "text": {
+      "name": "Text",
+      "settings": {
+        "text": { "label": "Text" }
+      }
+    },
+    "button": {
+      "name": "Button",
+      "settings": {
+        "label": { "label": "Button label" },
+        "link": { "label": "Button link" },
+        "style_secondary": { "label": "Use outline button style" }
+      }
+    }
+  },
+  "sections": {
+    "all": {
+      "colors": { "label": "Color scheme" },
+      "show_line_separator": { "label": "Show separator line" },
+      "alignment": { "label": "Alignment" },
+      "heading_size": {
+        "label": "Heading size",
+        "options__1": { "label": "Small" },
+        "options__2": { "label": "Medium" },
+        "options__3": { "label": "Large" }
+      }
+    },
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "blocks": {
+        "announcement": {
+          "name": "Announcement",
+          "settings": {
+            "text": { "label": "Text" },
+            "link": { "label": "Link" }
+          }
+        }
+      }
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "menu": { "label": "Menu" },
+        "sticky_header": { "label": "Enable sticky header" },
+        "show_search": { "label": "Show search icon" }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "newsletter_enable": { "label": "Show email signup" },
+        "newsletter_heading": { "label": "Email signup heading" },
+        "enable_country_selector": { "label": "Enable country/region selector" },
+        "enable_language_selector": { "label": "Enable language selector" },
+        "payment_enable": { "label": "Show payment icons" },
+        "show_copyright": { "label": "Show copyright" }
+      },
+      "blocks": {
+        "link_list": {
+          "name": "Menu",
+          "settings": {
+            "heading": { "label": "Heading" },
+            "menu": { "label": "Menu" }
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "heading": { "label": "Heading" },
+            "subtext": { "label": "Subtext" }
+          }
+        }
+      }
+    },
+    "image_banner": {
+      "name": "Image banner",
+      "settings": {
+        "image": { "label": "Image" },
+        "image_overlay_opacity": { "label": "Image overlay opacity" }
+      },
+      "blocks": {
+        "heading": {
+          "name": "Heading",
+          "settings": { "heading": { "label": "Heading" } }
+        },
+        "text": {
+          "name": "Description",
+          "settings": { "text": { "label": "Description" } }
+        },
+        "buttons": {
+          "name": "Buttons",
+          "settings": {
+            "button_label": { "label": "Button label" },
+            "button_link": { "label": "Button link" }
+          }
+        }
+      }
+    },
+    "featured_collection": {
+      "name": "Featured collection",
+      "settings": {
+        "title": { "label": "Heading" },
+        "collection": { "label": "Collection" },
+        "products_to_show": { "label": "Maximum products to show" },
+        "columns_desktop": { "label": "Number of columns on desktop" },
+        "show_view_all": { "label": "Enable \"View all\" button" },
+        "show_vendor": { "label": "Show vendor" },
+        "enable_quick_add": { "label": "Enable quick add button" }
+      }
+    },
+    "rich_text": {
+      "name": "Rich text"
+    },
+    "image_with_text": {
+      "name": "Image with text",
+      "settings": {
+        "image": { "label": "Image" },
+        "layout": {
+          "label": "Desktop image placement",
+          "options__1": { "label": "Image first" },
+          "options__2": { "label": "Image second" }
+        }
+      }
+    },
+    "collection_list": {
+      "name": "Collection list",
+      "settings": {
+        "title": { "label": "Heading" },
+        "columns_desktop": { "label": "Number of columns on desktop" }
+      },
+      "blocks": {
+        "featured_collection": {
+          "name": "Collection",
+          "settings": { "collection": { "label": "Collection" } }
+        }
+      }
+    },
+    "main_product": {
+      "name": "Product information",
+      "blocks": {
+        "vendor": { "name": "Vendor" },
+        "title": { "name": "Title" },
+        "price": { "name": "Price" },
+        "variant_picker": { "name": "Variant picker" },
+        "quantity_selector": { "name": "Quantity selector" },
+        "buy_buttons": {
+          "name": "Buy buttons",
+          "settings": {
+            "show_dynamic_checkout": { "label": "Show dynamic checkout buttons" }
+          }
+        },
+        "description": { "name": "Description" },
+        "collapsible_tab": {
+          "name": "Collapsible row",
+          "settings": {
+            "heading": { "label": "Heading" },
+            "content": { "label": "Row content" }
+          }
+        }
+      }
+    },
+    "main_collection": {
+      "name": "Product grid",
+      "settings": {
+        "products_per_page": { "label": "Products per page" },
+        "columns_desktop": { "label": "Number of columns on desktop" },
+        "show_collection_description": { "label": "Show collection description" },
+        "enable_filtering": { "label": "Enable filtering" },
+        "enable_sorting": { "label": "Enable sorting" },
+        "show_vendor": { "label": "Show vendor" },
+        "enable_quick_add": { "label": "Enable quick add button" }
+      }
+    },
+    "main_cart": {
+      "name": "Cart items"
+    },
+    "main_search": {
+      "name": "Search results",
+      "settings": {
+        "show_vendor": { "label": "Show vendor" }
+      }
+    },
+    "main_list_collections": {
+      "name": "Collections list page",
+      "settings": {
+        "columns_desktop": { "label": "Number of columns on desktop" }
+      }
+    },
+    "main_page": {
+      "name": "Page"
+    },
+    "main_blog": {
+      "name": "Blog posts"
+    },
+    "main_article": {
+      "name": "Blog post"
+    },
+    "main_404": {
+      "name": "404 page"
+    },
+    "main_password": {
+      "name": "Password"
+    },
+    "contact_form": {
+      "name": "Contact form",
+      "settings": {
+        "heading": { "label": "Heading" }
+      }
+    }
+  }
+}

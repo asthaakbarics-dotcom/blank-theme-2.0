@@ -1,19 +1,291 @@
-{% schema %}
-{
-  "name": "Footer",
-  "settings": [
-    {
-      "id": "show_copyright",
-      "type": "checkbox",
-      "label": "Show copyright information",
-      "info": "The Copyright is shown for the awareness Purpose."
-    }
-  ]
-}
-{% endschema %}
+<footer class="site-footer color-{{ section.settings.color_scheme }} gradient">
+  <div class="page-width site-footer__content">
+    {%- if section.blocks.size > 0 or section.settings.newsletter_enable -%}
+      <div class="site-footer__grid">
+        {%- for block in section.blocks -%}
+          <div class="site-footer__block" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h2 class="h4 site-footer__heading">{{ block.settings.heading | escape }}</h2>
+            {%- endif -%}
+
+            {%- case block.type -%}
+              {%- when 'link_list' -%}
+                {%- if block.settings.menu != blank -%}
+                  <ul class="site-footer__links list-unstyled">
+                    {%- for link in block.settings.menu.links -%}
+                      <li>
+                        <a href="{{ link.url }}" class="site-footer__link" {% if link.current %}aria-current="page"{% endif %}>
+                          {{ link.title | escape }}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              {%- when 'text' -%}
+                <div class="rte">{{ block.settings.subtext }}</div>
+            {%- endcase -%}
+          </div>
+        {%- endfor -%}
+
+        {%- if section.settings.newsletter_enable -%}
+          <div class="site-footer__block site-footer__newsletter">
+            {%- if section.settings.newsletter_heading != blank -%}
+              <h2 class="h4 site-footer__heading">{{ section.settings.newsletter_heading | escape }}</h2>
+            {%- endif -%}
+            {%- form 'customer', id: 'FooterNewsletter' -%}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              <div class="site-footer__newsletter-row">
+                <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">
+                  {{ 'customer.newsletter.email_placeholder' | t }}
+                </label>
+                <input
+                  id="NewsletterEmail-{{ section.id }}"
+                  type="email"
+                  name="contact[email]"
+                  class="field__input"
+                  value="{{ form.email }}"
+                  autocomplete="email"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  placeholder="{{ 'customer.newsletter.email_placeholder' | t }}"
+                  required
+                >
+                <button type="submit" class="button" name="commit">
+                  {{ 'customer.newsletter.submit' | t }}
+                </button>
+              </div>
+              {%- if form.errors -%}
+                <p class="form-message form-message--error">{{ form.errors.messages.email }}</p>
+              {%- endif -%}
+              {%- if form.posted_successfully? -%}
+                <p class="form-message form-message--success">{{ 'customer.newsletter.form_success' | t }}</p>
+              {%- endif -%}
+            {%- endform -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="site-footer__bottom">
+      <div class="site-footer__localization">
+        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+          {%- form 'localization', id: 'FooterCountryForm' -%}
+            <label class="visually-hidden" for="FooterCountrySelect">{{ 'localization.country_label' | t }}</label>
+            <select id="FooterCountrySelect" name="country_code" class="select__select" onchange="this.form.submit()">
+              {%- for country in localization.available_countries -%}
+                <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>
+                  {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endform -%}
+        {%- endif -%}
+
+        {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+          {%- form 'localization', id: 'FooterLanguageForm' -%}
+            <label class="visually-hidden" for="FooterLanguageSelect">{{ 'localization.language_label' | t }}</label>
+            <select id="FooterLanguageSelect" name="locale_code" class="select__select" onchange="this.form.submit()">
+              {%- for language in localization.available_languages -%}
+                <option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>
+                  {{ language.endonym_name | capitalize }}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endform -%}
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.payment_enable -%}
+        <ul class="site-footer__payment list-unstyled" role="list">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'site-footer__payment-icon' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.show_copyright -%}
+        <p class="site-footer__copyright">
+          &copy; {{ 'now' | date: '%Y' }} {{ shop.name | link_to: routes.root_url }}. {{ powered_by_link }}
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
 
 {% stylesheet %}
+  .site-footer {
+    border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+    padding-top: 4.8rem;
+    padding-bottom: 3.2rem;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: 3.2rem;
+    margin-bottom: 4rem;
+  }
+
+  .site-footer__heading {
+    margin-bottom: 1.2rem;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .site-footer__link {
+    color: rgba(var(--color-foreground), 0.8);
+    text-decoration: none;
+  }
+
+  .site-footer__link:hover {
+    text-decoration: underline;
+    color: rgb(var(--color-foreground));
+  }
+
+  .site-footer__newsletter-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__newsletter-row .field__input {
+    flex: 1 1 20rem;
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.6rem;
+    padding-top: 2.4rem;
+    border-top: 0.1rem solid rgba(var(--color-foreground), 0.1);
+    font-size: 1.3rem;
+  }
+
+  .site-footer__localization {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .site-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .site-footer__payment-icon {
+    width: 3.8rem;
+    height: 2.4rem;
+  }
+
+  .site-footer__copyright {
+    margin: 0;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.footer.name",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "newsletter_enable",
+      "default": true,
+      "label": "t:sections.footer.settings.newsletter_enable.label"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "default": "Subscribe to our emails",
+      "label": "t:sections.footer.settings.newsletter_heading.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": true,
+      "label": "t:sections.footer.settings.enable_country_selector.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "t:sections.footer.settings.enable_language_selector.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_enable",
+      "default": true,
+      "label": "t:sections.footer.settings.payment_enable.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_copyright",
+      "default": true,
+      "label": "t:sections.footer.settings.show_copyright.label"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "t:sections.footer.blocks.link_list.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Quick links",
+          "label": "t:sections.footer.blocks.link_list.settings.heading.label"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "default": "footer",
+          "label": "t:sections.footer.blocks.link_list.settings.menu.label"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.footer.blocks.text.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "About our store",
+          "label": "t:sections.footer.blocks.text.settings.heading.label"
+        },
+        {
+          "type": "richtext",
+          "id": "subtext",
+          "default": "<p>Share store details, promotions, or brand content with your customers.</p>",
+          "label": "t:sections.footer.blocks.text.settings.subtext.label"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "link_list"
+      },
+      {
+        "type": "text"
+      }
+    ]
+  }
+}
+{% endschema %}

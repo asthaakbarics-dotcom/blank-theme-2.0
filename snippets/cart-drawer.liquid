@@ -1,0 +1,230 @@
+{% doc %}
+Renders the slide-over cart drawer dialog populated with current cart items.
+@example
+{% render 'cart-drawer' %}
+{% enddoc %}
+
+<cart-drawer id="CartDrawer" class="cart-drawer">
+  <dialog class="cart-drawer__dialog color-scheme-1 gradient" aria-labelledby="CartDrawerHeading">
+    <div class="cart-drawer__header">
+      <h2 id="CartDrawerHeading" class="h3">{{ 'cart.general.title' | t }}</h2>
+      <button type="button" class="cart-drawer__close" data-cart-drawer-close aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+
+    <div class="cart-drawer__body" id="CartDrawerBody">
+      {%- if cart == empty -%}
+        <div class="cart-drawer__empty">
+          <p>{{ 'cart.general.empty' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button">
+            {{ 'cart.general.continue_shopping' | t }}
+          </a>
+        </div>
+      {%- else -%}
+        <form action="{{ routes.cart_url }}" method="post" id="CartDrawerForm" class="cart-drawer__form">
+          <ul class="cart-drawer__items list-unstyled">
+            {%- for item in cart.items -%}
+              <li class="cart-drawer__item" data-cart-item data-line="{{ forloop.index }}">
+                <div class="cart-drawer__item-media">
+                  {%- if item.image -%}
+                    {{ item.image | image_url: width: 160 | image_tag:
+                      width: 80,
+                      height: 80,
+                      loading: 'lazy',
+                      alt: item.image.alt | default: item.product.title | escape
+                    }}
+                  {%- endif -%}
+                </div>
+                <div class="cart-drawer__item-details">
+                  <a href="{{ item.url }}" class="cart-drawer__item-title">{{ item.product.title | escape }}</a>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="cart-drawer__item-variant">{{ item.variant.title | escape }}</p>
+                  {%- endunless -%}
+                  <p class="cart-drawer__item-price">{{ item.final_line_price | money }}</p>
+                  <div class="cart-drawer__item-actions">
+                    <div class="quantity-input">
+                      <button type="button" class="quantity-input__btn" data-qty-change="-1" data-line="{{ forloop.index }}" aria-label="{{ 'cart.label.decrease_quantity' | t: title: item.product.title }}">
+                        {% render 'icon', name: 'minus' %}
+                      </button>
+                      <input
+                        type="number"
+                        class="quantity-input__field"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        data-line="{{ forloop.index }}"
+                        aria-label="{{ 'cart.label.quantity' | t }}"
+                      >
+                      <button type="button" class="quantity-input__btn" data-qty-change="1" data-line="{{ forloop.index }}" aria-label="{{ 'cart.label.increase_quantity' | t: title: item.product.title }}">
+                        {% render 'icon', name: 'plus' %}
+                      </button>
+                    </div>
+                    <button type="button" class="cart-drawer__remove" data-cart-remove data-line="{{ forloop.index }}">
+                      {{ 'cart.general.remove' | t }}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+
+          {%- if settings.show_cart_note -%}
+            <div class="field cart-drawer__note">
+              <label class="field__label" for="CartDrawerNote">{{ 'cart.general.note' | t }}</label>
+              <textarea id="CartDrawerNote" name="note" class="field__input">{{ cart.note }}</textarea>
+            </div>
+          {%- endif -%}
+
+          <div class="cart-drawer__footer">
+            <div class="cart-drawer__subtotal">
+              <span>{{ 'cart.general.subtotal' | t }}</span>
+              <strong>{{ cart.total_price | money_with_currency }}</strong>
+            </div>
+            <p class="cart-drawer__tax-note">{{ 'cart.general.taxes_and_shipping_at_checkout' | t }}</p>
+            <div class="cart-drawer__cta">
+              <button type="submit" name="checkout" class="button button--full-width">
+                {{ 'cart.general.checkout' | t }}
+              </button>
+              <a href="{{ routes.cart_url }}" class="button button--secondary button--full-width">
+                {{ 'cart.general.view_cart' | t }}
+              </a>
+            </div>
+          </div>
+        </form>
+      {%- endif -%}
+    </div>
+  </dialog>
+</cart-drawer>
+
+{% stylesheet %}
+  .cart-drawer__dialog {
+    margin: 0 0 0 auto;
+    padding: 2.4rem;
+    width: min(44rem, 100vw);
+    max-width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border: 0;
+    border-left: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-foreground));
+  }
+
+  .cart-drawer__dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-drawer__dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.6rem;
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .cart-drawer__header h2 {
+    margin: 0;
+  }
+
+  .cart-drawer__close {
+    background: transparent;
+    border: 0;
+    padding: 0.6rem;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .cart-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 1.6rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-drawer__empty {
+    margin: auto 0;
+    text-align: center;
+  }
+
+  .cart-drawer__form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .cart-drawer__items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .cart-drawer__item {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1.2rem;
+    padding-bottom: 1.6rem;
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  }
+
+  .cart-drawer__item-title {
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .cart-drawer__item-variant,
+  .cart-drawer__item-price {
+    margin: 0.4rem 0;
+    font-size: 1.3rem;
+  }
+
+  .cart-drawer__item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.8rem;
+  }
+
+  .cart-drawer__remove {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 1.3rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .cart-drawer__footer {
+    margin-top: auto;
+    padding-top: 1.6rem;
+    border-top: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  }
+
+  .cart-drawer__subtotal {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.6rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cart-drawer__tax-note {
+    font-size: 1.3rem;
+    opacity: 0.75;
+    margin: 0 0 1.4rem;
+  }
+
+  .cart-drawer__cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+{% endstylesheet %}

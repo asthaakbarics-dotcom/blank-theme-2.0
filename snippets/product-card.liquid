@@ -1,0 +1,123 @@
+{% doc %}
+Renders a product card with responsive image, vendor, title, price, and optional quick add.
+@param {product} card_product - Product object to display
+@param {boolean} [show_vendor] - Show product vendor
+@param {boolean} [show_quick_add] - Show add-to-cart button when product has a single variant
+@example
+{% render 'product-card', card_product: product, show_vendor: true %}
+{% enddoc %}
+
+{%- if card_product and card_product != empty -%}
+  <article class="product-card">
+    <a href="{{ card_product.url }}" class="product-card__media">
+      {%- if card_product.featured_media -%}
+        {{ card_product.featured_media | image_url: width: 800 | image_tag:
+          class: 'product-card__image',
+          widths: '240, 360, 540, 720, 800',
+          sizes: '(min-width: 990px) 25vw, 50vw',
+          loading: 'lazy',
+          alt: card_product.featured_media.alt | default: card_product.title | escape
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card__placeholder' }}
+      {%- endif -%}
+    </a>
+
+    <div class="product-card__info">
+      {%- if show_vendor -%}
+        <p class="product-card__vendor">{{ card_product.vendor }}</p>
+      {%- endif -%}
+
+      <h3 class="h4 product-card__title">
+        <a href="{{ card_product.url }}" class="product-card__link">
+          {{ card_product.title | escape }}
+        </a>
+      </h3>
+
+      {% render 'price', product: card_product, show_badges: true %}
+
+      {%- if show_quick_add and card_product.has_only_default_variant -%}
+        <product-form class="product-card__quick-add">
+          {%- form 'product', card_product, data-product-form: '' -%}
+            <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+            <button
+              type="submit"
+              name="add"
+              class="button button--secondary button--full-width"
+              {% unless card_product.selected_or_first_available_variant.available %}disabled{% endunless %}
+            >
+              {%- if card_product.selected_or_first_available_variant.available -%}
+                {{ 'products.product.add_to_cart' | t }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </button>
+          {%- endform -%}
+        </product-form>
+      {%- endif -%}
+    </div>
+  </article>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    height: 100%;
+  }
+
+  .product-card__media {
+    display: block;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--inputs-radius, 0.4rem);
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .product-card__image,
+  .product-card__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .product-card:hover .product-card__image {
+    transform: scale(1.03);
+  }
+
+  .product-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+  }
+
+  .product-card__vendor {
+    margin: 0;
+    font-size: 1.2rem;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .product-card__title {
+    margin: 0;
+  }
+
+  .product-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-card__link:hover {
+    text-decoration: underline;
+  }
+
+  .product-card__quick-add {
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
+{% endstylesheet %}

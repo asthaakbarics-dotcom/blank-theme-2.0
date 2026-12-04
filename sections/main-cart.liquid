@@ -1,12 +1,208 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
-{% endschema %}
+<section class="main-cart color-{{ section.settings.color_scheme }} gradient section-spacing" id="MainCart-{{ section.id }}">
+  <div class="page-width">
+    <div class="main-cart__header">
+      <h1 class="h1">{{ 'cart.general.title' | t }}</h1>
+      <a href="{{ routes.all_products_collection_url }}" class="main-cart__continue">
+        {{ 'cart.general.continue_shopping' | t }}
+      </a>
+    </div>
+
+    {%- if cart == empty -%}
+      <div class="main-cart__empty center">
+        <p>{{ 'cart.general.empty' | t }}</p>
+        <a href="{{ routes.all_products_collection_url }}" class="button">
+          {{ 'cart.general.continue_shopping' | t }}
+        </a>
+      </div>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post" id="cart">
+        <table class="main-cart__table">
+          <thead>
+            <tr>
+              <th>{{ 'cart.label.product' | t }}</th>
+              <th>{{ 'cart.label.quantity' | t }}</th>
+              <th>{{ 'cart.label.total' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {%- for item in cart.items -%}
+              <tr>
+                <td>
+                  <div class="main-cart__product">
+                    {%- if item.image -%}
+                      <a href="{{ item.url }}">
+                        {{ item.image | image_url: width: 200 | image_tag:
+                          width: 96,
+                          height: 96,
+                          loading: 'lazy',
+                          alt: item.image.alt | default: item.product.title | escape
+                        }}
+                      </a>
+                    {%- endif -%}
+                    <div>
+                      <a href="{{ item.url }}" class="main-cart__item-title">{{ item.product.title | escape }}</a>
+                      {%- unless item.product.has_only_default_variant -%}
+                        <p class="main-cart__variant">{{ item.variant.title | escape }}</p>
+                      {%- endunless -%}
+                      <p class="main-cart__unit-price">{{ item.final_price | money }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="main-cart__qty">
+                    <label class="visually-hidden" for="CartUpdates-{{ item.index | plus: 1 }}">{{ 'cart.label.quantity' | t }}</label>
+                    <input
+                      id="CartUpdates-{{ item.index | plus: 1 }}"
+                      type="number"
+                      name="updates[]"
+                      value="{{ item.quantity }}"
+                      min="0"
+                      class="field__input main-cart__qty-input"
+                    >
+                    <a href="{{ item.url_to_remove }}" class="main-cart__remove">{{ 'cart.general.remove' | t }}</a>
+                  </div>
+                </td>
+                <td>
+                  <strong>{{ item.final_line_price | money }}</strong>
+                </td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+
+        <div class="main-cart__footer">
+          <div class="main-cart__note">
+            {%- if settings.show_cart_note -%}
+              <div class="field">
+                <label class="field__label" for="CartNote">{{ 'cart.general.note' | t }}</label>
+                <textarea id="CartNote" name="note" class="field__input">{{ cart.note }}</textarea>
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="main-cart__summary">
+            <div class="main-cart__subtotal">
+              <span>{{ 'cart.general.subtotal' | t }}</span>
+              <strong>{{ cart.total_price | money_with_currency }}</strong>
+            </div>
+            <p class="main-cart__taxes">{{ 'cart.general.taxes_and_shipping_at_checkout' | t }}</p>
+            <div class="main-cart__actions">
+              <button type="submit" name="update" class="button button--secondary">{{ 'cart.general.update' | t }}</button>
+              <button type="submit" name="checkout" class="button">{{ 'cart.general.checkout' | t }}</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    {%- endif -%}
+  </div>
+</section>
 
 {% stylesheet %}
+  .main-cart__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.6rem;
+    margin-bottom: 3.2rem;
+  }
+
+  .main-cart__empty {
+    padding: 5.6rem 0;
+  }
+
+  .main-cart__table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 3.2rem;
+  }
+
+  .main-cart__table th,
+  .main-cart__table td {
+    padding: 1.6rem 0.8rem;
+    text-align: left;
+    border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    vertical-align: top;
+  }
+
+  .main-cart__product {
+    display: flex;
+    gap: 1.6rem;
+    align-items: flex-start;
+  }
+
+  .main-cart__item-title {
+    font-weight: 600;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .main-cart__variant,
+  .main-cart__unit-price {
+    margin: 0.4rem 0;
+    font-size: 1.3rem;
+  }
+
+  .main-cart__qty {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .main-cart__qty-input {
+    width: 7.2rem;
+  }
+
+  .main-cart__remove {
+    font-size: 1.3rem;
+  }
+
+  .main-cart__footer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3.2rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .main-cart__footer {
+      grid-template-columns: 1fr 38rem;
+      align-items: start;
+    }
+  }
+
+  .main-cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .main-cart__taxes {
+    margin: 0 0 1.6rem;
+    font-size: 1.3rem;
+    opacity: 0.75;
+  }
+
+  .main-cart__actions {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .main-cart__actions .button {
+    flex: 1;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.main_cart.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,45 @@
+.customer {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.customer--wide {
+  max-width: var(--page-width, 120rem);
+}
+
+.customer__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+  list-style: none;
+  padding: 0 0 1.6rem;
+  margin: 0 0 2.4rem;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.12);
+}
+
+.customer__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.customer__table th,
+.customer__table td {
+  padding: 1.2rem 1rem;
+  text-align: left;
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.12);
+}
+
+.customer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+
+.customer__address-card {
+  padding: 2rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+  border-radius: var(--inputs-radius, 0.4rem);
+  height: 100%;
+}

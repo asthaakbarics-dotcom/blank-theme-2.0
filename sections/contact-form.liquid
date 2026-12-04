@@ -1,0 +1,69 @@
+<section class="contact-section color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width contact-section__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="h2">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+
+    {%- form 'contact', id: 'ContactForm' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-message form-message--success">{{ 'templates.contact.form.post_success' | t }}</p>
+      {%- elsif form.errors -%}
+        <div class="form-message form-message--error">
+          <p>{{ 'templates.contact.form.error_heading' | t }}</p>
+          {{ form.errors | default_errors }}
+        </div>
+      {%- endif -%}
+
+      <div class="field">
+        <label class="field__label" for="ContactForm-name">{{ 'templates.contact.form.name' | t }}</label>
+        <input class="field__input" autocomplete="name" type="text" id="ContactForm-name" name="contact[name]" value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}">
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="ContactForm-email">{{ 'templates.contact.form.email' | t }}</label>
+        <input class="field__input" autocomplete="email" type="email" id="ContactForm-email" name="contact[email]" value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}" required>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="ContactForm-body">{{ 'templates.contact.form.comment' | t }}</label>
+        <textarea rows="5" id="ContactForm-body" class="field__input" name="contact[body]">{{ form.body }}</textarea>
+      </div>
+
+      <button type="submit" class="button">{{ 'templates.contact.form.send' | t }}</button>
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .contact-section__inner {
+    max-width: 64rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.contact_form.name",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Contact form",
+      "label": "t:sections.contact_form.settings.heading.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.contact_form.name"
+    }
+  ]
+}
+{% endschema %}

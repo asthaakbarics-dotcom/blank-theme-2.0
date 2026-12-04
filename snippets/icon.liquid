@@ -1,0 +1,48 @@
+{% doc %}
+Renders an inline SVG icon by name.
+@param {string} name - Icon identifier ('search', 'account', 'cart', 'menu', 'close', 'caret', 'minus', 'plus', 'arrow')
+@example
+{% render 'icon', name: 'cart' %}
+{% enddoc %}
+
+{%- case name -%}
+  {%- when 'search' -%}
+    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m20 20-3.5-3.5"/>
+    </svg>
+  {%- when 'account' -%}
+    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/>
+    </svg>
+  {%- when 'cart' -%}
+    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 7h12l-1 13H7L6 7Z"/>
+      <path d="M9 7V6a3 3 0 0 1 6 0v1"/>
+    </svg>
+  {%- when 'menu' -%}
+    <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+    </svg>
+  {%- when 'close' -%}
+    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </svg>
+  {%- when 'caret' -%}
+    <svg aria-hidden="true" focusable="false" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 4.5 3 3 3-3"/>
+    </svg>
+  {%- when 'minus' -%}
+    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M2.5 7h9"/>
+    </svg>
+  {%- when 'plus' -%}
+    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <path d="M7 2.5v9M2.5 7h9"/>
+    </svg>
+  {%- when 'arrow' -%}
+    <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 8h10M9 4l4 4-4 4"/>
+    </svg>
+{%- endcase -%}

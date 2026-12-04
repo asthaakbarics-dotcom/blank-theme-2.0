@@ -1,151 +1,85 @@
-<!-- <div class="section-header section-header--large">
-<h1 class="section-header__title">{{ 'customer.account.title' | t }}</h1>
-</div>
+<section class="customer customer--wide">
+  <nav class="customer__nav" aria-label="{{ 'customer.account.title' | t }}">
+    <ul>
+      <li><a href="{{ routes.account_url }}">{{ 'customer.account.return' | t }}</a></li>
+      <li><a href="{{ routes.account_addresses_url }}">{{ 'customer.addresses.title' | t }}</a></li>
+      <li><a href="{{ routes.account_logout_url }}">{{ 'layout.customer.log_out' | t }}</a></li>
+    </ul>
+  </nav>
 
-<p><a href="/account">{{ 'customer.account.return' | t }}</a></p> -->
-<section class="user-section">
-  <div class="container">
-    <div class="account-section">
-      <div class="account-navigation">
-        <ul>
-          <li><a href="/account">My Account</a></li>
-          <li><a href="/account/addresses">My Addresses</a></li>
-          <li class="active"><a href="/account?view=order_history">Order History</a></li>
-          {% if customer %}<li>{{ 'layout.customer.log_out' | t | customer_logout_link }}</li>{% endif %}
-        </ul>
-      </div>
+  <h1 class="h2">{{ 'customer.order.title' | t: name: order.name }}</h1>
+  {%- assign order_date = order.created_at | time_tag: format: 'date_at_time' -%}
+  <p>{{ 'customer.order.date' | t: date: order_date }}</p>
 
-      <div class="account-content">
-        <div class="account-cover">
-          <div class="row">
+  {%- if order.cancelled -%}
+    {%- assign cancelled_at = order.cancelled_at | time_tag: format: 'date_at_time' -%}
+    <div class="form-message form-message--error">
+      <p>{{ 'customer.order.cancelled' | t: date: cancelled_at }}</p>
+      <p>{{ 'customer.order.cancelled_reason' | t: reason: order.cancel_reason_label }}</p>
+    </div>
+  {%- endif -%}
 
-            <div class="col-eight">
-              <div class="order-history bg-white">
-                <h2 class="account-title">{{ 'customer.order.title' | t: name: order.name }}
-                  <span class="text-left">Order Placed on {{ 'customer.order.date' | t: date: order.created_at | date: "%d %B, %Y %I:%M %p" }}</span>
-                </h2>
+  <table class="customer__table">
+    <thead>
+      <tr>
+        <th>{{ 'customer.order.product' | t }}</th>
+        <th>{{ 'customer.order.sku' | t }}</th>
+        <th>{{ 'customer.order.price' | t }}</th>
+        <th>{{ 'customer.order.quantity' | t }}</th>
+        <th>{{ 'customer.order.total' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {%- for line_item in order.line_items -%}
+        <tr>
+          <td>
+            {%- if line_item.url != blank -%}
+              <a href="{{ line_item.url }}">{{ line_item.title | escape }}</a>
+            {%- else -%}
+              {{ line_item.title | escape }}
+            {%- endif -%}
+          </td>
+          <td>{{ line_item.sku }}</td>
+          <td>{{ line_item.final_price | money }}</td>
+          <td>{{ line_item.quantity }}</td>
+          <td>{{ line_item.final_line_price | money }}</td>
+        </tr>
+      {%- endfor -%}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">{{ 'customer.order.subtotal' | t }}</td>
+        <td>{{ order.line_items_subtotal_price | money }}</td>
+      </tr>
+      {%- for shipping_method in order.shipping_methods -%}
+        <tr>
+          <td colspan="4">{{ 'customer.order.shipping' | t }} ({{ shipping_method.title | escape }})</td>
+          <td>{{ shipping_method.price | money }}</td>
+        </tr>
+      {%- endfor -%}
+      {%- for tax_line in order.tax_lines -%}
+        <tr>
+          <td colspan="4">{{ 'customer.order.tax' | t }} ({{ tax_line.title | escape }})</td>
+          <td>{{ tax_line.price | money }}</td>
+        </tr>
+      {%- endfor -%}
+      <tr>
+        <td colspan="4"><strong>{{ 'customer.order.total' | t }}</strong></td>
+        <td><strong>{{ order.total_net_amount | money_with_currency }}</strong></td>
+      </tr>
+    </tfoot>
+  </table>
 
-                {% if order.cancelled %}
-                <div class="errors">
-                  {% assign cancelled_at = order.cancelled_at | date: "%d %B, %Y %I:%M %p" %}
-                  <p class="h5">{{ 'customer.order.cancelled' | t: date: cancelled_at }}</p>
-                  <p>{{ 'customer.order.cancelled_reason' | t: reason: order.cancel_reason }}</p>
-                </div>
-                {% endif %}
-                <div class="order-list table-wrap">
-                  <table class="full table table-no-more">
-                    <thead>
-                      <tr>
-                        <th class="orpro-detail">{{ 'customer.order.product' | t }}</th>
-                        <th class="or-sku">{{ 'customer.order.sku' | t }}</th>
-                        <th class="or-price">{{ 'customer.order.price' | t }}</th>
-                        <th class="or-qty text-right">{{ 'customer.order.quantity' | t }}</th>
-                        <th class="or-total text-right">{{ 'customer.order.total' | t }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for line_item in order.line_items %}
-                      <tr id="{{ line_item.key }}">
-                        <td class="orpro-detail">
-                          {{ line_item.title | link_to: line_item.product.url }}
-                          {% if line_item.fulfillment %}
-                          <div class="note">
-                            {% assign created_at = line_item.fulfillment.created_at | date: "%b %d" %}
-                            {{ 'customer.order.fulfilled_at' | t: date: created_at }}
-                            {% if line_item.fulfillment.tracking_number %}
-                            <a href="{{ line_item.fulfillment.tracking_url }}">{{ line_item.fulfillment.tracking_company }} #{{ line_item.fulfillment.tracking_number}}</a>
-                            {% endif %}
-                          </div>
-                          {% endif %}
-                        </td>
-                        <td class="or-sku">{{ line_item.sku }}</td>
-                        <td class="or-price">{{ line_item.price | money }}</td>
-                        <td class="or-qty text-right">{{ line_item.quantity }}</td>
-                        <td class="or-total">{{ line_item.quantity | times: line_item.price | money }}</td>
-                      </tr>
-                      {% endfor %}
-                      <tr class="cart-footer">
-                        <td colspan="4" class="text-left">
-                          <div>{{ 'customer.order.subtotal' | t }}</div>
-                          <div>{{ 'customer.order.tax' | t }}</div>
-                        </td>
-                        <td class="total-tax text-center">
-                          <div>{{ order.subtotal_price | money }}</div>
-                          <div>{% for shipping_method in order.shipping_methods %}{{ shipping_method.price | money }}{% endfor %}</div>                      
-                        </td>
-                      </tr>
-                      <tr class="cart-total text-center">
-                        <td colspan="4" class="text-left">{{ 'customer.order.total' | t }}</td>
-                        <td class="grand-total">{{ order.total_price | money }} {{ order.currency }}</td>
-                      </tr>
-                    </tbody>
-                    <tfoot>
-
-
-                      {% for discount in order.discounts %}
-                      <tr class="order_summary discount">
-                        <td colspan="4">{{ discount.code }} {{ 'customer.order.discount' | t }}</td>
-                        <td class="text-right">{{ discount.savings | money }}</td>
-                      </tr>
-                      {% endfor %}
-
-                      {% for tax_line in order.tax_lines %}
-                      <tr>
-                        <td colspan="4">{{ 'customer.order.tax' | t }} ({{ tax_line.title }} {{ tax_line.rate | times: 100 }}%)</td>
-                        <td class="text-right">{{ tax_line.price | money }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-
-            <div class="col-four checkout-col">
-              <div class="checkout-cover bgcolor4">
-
-                <h2 class="account-title">{{ 'customer.order.billing_address' | t }}</h2>
-
-                <p>{{ 'customer.order.payment_status' | t }}: {{ order.financial_status_label }}</p>
-
-                <p>{{ order.billing_address.name }}
-                  {% if order.billing_address.company != '' %}
-                  {{ order.billing_address.company }}<br>
-                  {% endif %}
-                  {{ order.billing_address.street }}<br>
-                  {{ order.billing_address.city }}<br>
-                  {% if order.billing_address.province != '' %}
-                  {{ order.billing_address.province }}<br>
-                  {% endif %}
-                  {{ order.billing_address.zip | upcase }}<br>
-                  {{ order.billing_address.country }}<br>
-                  {{ order.billing_address.phone }}
-                </p>
-
-                <h2 class="account-title">{{ 'customer.order.shipping_address' | t }}</h2>
-
-                <p>{{ 'customer.order.fulfillment_status' | t }}: {{ order.fulfillment_status_label }}</p>
-
-                <p>{{ order.shipping_address.name }}
-                  {% if order.shipping_address.company != '' %}
-                  {{ order.shipping_address.company }}<br>
-                  {% endif %}
-                  {{ order.shipping_address.street }}<br>
-                  {{ order.shipping_address.city }}<br>
-                  {% if order.shipping_address.province != '' %}
-                  {{ order.shipping_address.province }}<br>
-                  {% endif %}
-                  {{ order.shipping_address.zip | upcase }}<br>
-                  {{ order.shipping_address.country }}<br>
-                  {{ order.shipping_address.phone }}
-                </p>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
+  <div class="grid grid--2-col">
+    <div>
+      <h2 class="h3">{{ 'customer.order.billing_address' | t }}</h2>
+      <p>{{ 'customer.order.payment_status' | t }}: {{ order.financial_status_label }}</p>
+      {{ order.billing_address | format_address }}
+    </div>
+    <div>
+      <h2 class="h3">{{ 'customer.order.shipping_address' | t }}</h2>
+      <p>{{ 'customer.order.fulfillment_status' | t }}: {{ order.fulfillment_status_label }}</p>
+      {{ order.shipping_address | format_address }}
     </div>
   </div>
 </section>

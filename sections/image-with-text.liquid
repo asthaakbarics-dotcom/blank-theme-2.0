@@ -1,0 +1,121 @@
+<section class="image-with-text color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width">
+    <div class="image-with-text__grid{% if section.settings.layout == 'text_first' %} image-with-text__grid--reverse{% endif %}">
+      <div class="image-with-text__media">
+        {%- if section.settings.image != blank -%}
+          {{ section.settings.image | image_url: width: 1200 | image_tag:
+            class: 'image-with-text__img',
+            widths: '360, 540, 720, 1000, 1200',
+            sizes: '(min-width: 750px) 50vw, 100vw',
+            loading: 'lazy',
+            alt: section.settings.image.alt | escape
+          }}
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'image-with-text__placeholder' }}
+        {%- endif -%}
+      </div>
+      <div class="image-with-text__content">
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .image-with-text__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3.2rem;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 750px) {
+    .image-with-text__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4.8rem;
+    }
+
+    .image-with-text__grid--reverse .image-with-text__media {
+      order: 2;
+    }
+  }
+
+  .image-with-text__media {
+    border-radius: var(--inputs-radius, 0.4rem);
+    overflow: hidden;
+    background-color: rgba(var(--color-foreground), 0.04);
+  }
+
+  .image-with-text__img,
+  .image-with-text__placeholder {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .image-with-text__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_with_text.name",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.image_with_text.settings.image.label"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "options": [
+        { "value": "image_first", "label": "t:sections.image_with_text.settings.layout.options__1.label" },
+        { "value": "text_first", "label": "t:sections.image_with_text.settings.layout.options__2.label" }
+      ],
+      "default": "image_first",
+      "label": "t:sections.image_with_text.settings.layout.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    { "type": "@theme" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_with_text.name",
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Image with text"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "<p>Pair text with an image to focus on your chosen product, collection, or blog post.</p>"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

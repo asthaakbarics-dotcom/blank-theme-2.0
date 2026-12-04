@@ -1,0 +1,52 @@
+{% doc %}
+Renders a customizable button theme block.
+@example
+{% content_for 'block', type: 'button', id: 'button' %}
+{% enddoc %}
+
+<div class="theme-block-button" style="text-align: {{ block.settings.alignment }};" {{ block.shopify_attributes }}>
+  {%- if block.settings.label != blank -%}
+    <a
+      {% if block.settings.link == blank %}role="link" aria-disabled="true"{% else %}href="{{ block.settings.link }}"{% endif %}
+      class="button{% if block.settings.style_secondary %} button--secondary{% endif %}"
+    >
+      {{ block.settings.label | escape }}
+    </a>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.button.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "default": "Shop now",
+      "label": "t:blocks.button.settings.label.label"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:blocks.button.settings.link.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "style_secondary",
+      "default": false,
+      "label": "t:blocks.button.settings.style_secondary.label"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "default": "left",
+      "label": "t:sections.all.alignment.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.button.name"
+    }
+  ]
+}
+{% endschema %}

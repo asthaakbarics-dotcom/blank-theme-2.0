@@ -1,0 +1,34 @@
+{% doc %}
+Renders a customizable rich text theme block.
+@example
+{% content_for 'block', type: 'text', id: 'text' %}
+{% enddoc %}
+
+<div class="rte theme-block-text" style="text-align: {{ block.settings.alignment }};" {{ block.shopify_attributes }}>
+  {{ block.settings.text }}
+</div>
+
+{% schema %}
+{
+  "name": "t:blocks.text.name",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "default": "<p>Share information about your brand with your customers.</p>",
+      "label": "t:blocks.text.settings.text.label"
+    },
+    {
+      "type": "text_alignment",
+      "id": "alignment",
+      "default": "left",
+      "label": "t:sections.all.alignment.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:blocks.text.name"
+    }
+  ]
+}
+{% endschema %}

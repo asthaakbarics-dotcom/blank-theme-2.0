@@ -1,39 +1,20 @@
-<section class="user-section">
-  <div class="container">
+<section class="customer">
+  <h1 class="h2">{{ 'customer.activate_account.title' | t }}</h1>
+  <p>{{ 'customer.activate_account.subtext' | t }}</p>
 
-    <div class="user-cover">  
-      <div class="user-inner-box bgcolor4">
-        <div class="section-header section-header--large">
-          <h1 class="section-header__title">{{ 'customer.activate_account.title' | t }}</h1>
-        </div>
-
-        <p>{{ 'customer.activate_account.subtext' | t }}</p>
-
-        {% comment %}
-        This form must use 'activate_customer_password'
-        {% endcomment %}
-        {% form 'activate_customer_password' %}
-
-        {{ form.errors | default_errors }}
-        <div class="form-wrap">
-
-          <label for="CustomerPassword" class="hidden">{{ 'customer.activate_account.password' | t }}</label>
-          <input type="password" value="" name="customer[password]" id="CustomerPassword" placeholder="{{ 'customer.activate_account.password' | t }}">
-        </div>
-        <div class="form-wrap">
-
-          <label for="CustomerPasswordConfirmation" class="hidden">{{ 'customer.activate_account.password_confirm' | t }}</label>
-          <input type="password" value="" name="customer[password_confirmation]" id="CustomerPasswordConfirmation" placeholder="{{ 'customer.activate_account.password_confirm' | t }}">
-        </div>
-        <div>
-          <p>
-            <input type="submit" class="btn" value="{{ 'customer.activate_account.submit' | t }}">
-          </p>
-          <input type="submit" class="btn btn--secondary" name="decline" value="{{ 'customer.activate_account.cancel' | t }}">
-        </div>
-        {% endform %}
-
-      </div>
+  {%- form 'activate_customer_password' -%}
+    {{ form.errors | default_errors }}
+    <div class="field">
+      <label class="field__label" for="ActivatePassword">{{ 'customer.activate_account.password' | t }}</label>
+      <input type="password" name="customer[password]" id="ActivatePassword" class="field__input" autocomplete="new-password" required>
     </div>
-  </div>
+    <div class="field">
+      <label class="field__label" for="ActivatePasswordConfirm">{{ 'customer.activate_account.password_confirm' | t }}</label>
+      <input type="password" name="customer[password_confirmation]" id="ActivatePasswordConfirm" class="field__input" autocomplete="new-password" required>
+    </div>
+    <div class="customer__actions">
+      <button type="submit" class="button">{{ 'customer.activate_account.submit' | t }}</button>
+      <button type="submit" name="decline" class="button button--secondary">{{ 'customer.activate_account.cancel' | t }}</button>
+    </div>
+  {%- endform -%}
 </section>

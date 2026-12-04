@@ -1,12 +1,61 @@
-{% schema %}
-  {
-    "name": "Section name",
-    "settings": []
-  }
-{% endschema %}
+<article class="main-article color-{{ section.settings.color_scheme }} gradient section-spacing">
+  <div class="page-width main-article__inner">
+    <header class="main-article__header">
+      <h1 class="h1">{{ article.title | escape }}</h1>
+      <p class="main-article__meta">
+        <span>{{ article.published_at | time_tag: format: 'date' }}</span>
+        {%- if article.author != blank -%}
+          <span>&bull; {{ article.author }}</span>
+        {%- endif -%}
+      </p>
+    </header>
+
+    {%- if article.image -%}
+      <div class="main-article__media">
+        {{ article.image | image_url: width: 1400 | image_tag:
+          widths: '550, 900, 1400',
+          sizes: '(min-width: 990px) 800px, 100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: article.image.alt | default: article.title | escape
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="rte main-article__content">
+      {{ article.content }}
+    </div>
+  </div>
+</article>
 
 {% stylesheet %}
+  .main-article__inner {
+    max-width: 80rem;
+  }
+
+  .main-article__meta {
+    opacity: 0.75;
+    font-size: 1.4rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .main-article__media {
+    margin-bottom: 2.8rem;
+    border-radius: var(--inputs-radius, 0.4rem);
+    overflow: hidden;
+  }
 {% endstylesheet %}
 
-{% javascript %}
-{% endjavascript %}
+{% schema %}
+{
+  "name": "t:sections.main_article.name",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}
